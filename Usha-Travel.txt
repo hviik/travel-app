@@ -1,0 +1,82 @@
+Single page app for travel
+A single page application with the chatbot as the main
+Breakdown
+1. Chat-first entry point
+2. Itinerary ideas
+3. Day-by-day deep dive
+A visitor lands on the site, and instead of forms or filters, there’s just a chat box.
+They type something natural like:
+“I’m planning a family trip to Sri Lanka in November, about a week, we don’t like beaches
+but love culture and animals.”
+The system understands everything from that one message who’s traveling, when, what
+they like, what they don’t.
+It confirms the key details in a simple way (like little tags: Family, November, Culture &
+Wildlife, No beach).
+Right away, the app creates a few different day-by-day itineraries (like “Relaxed,”
+“Adventurous,” “Family-friendly”).
+Each itinerary is shown in a simple daily plan: Day 1: Arrive in Colombo, explore old town →
+Day 2: Visit Galle fort, etc.
+If the traveler doesn’t like something, they can just say it in chat:
+“Replace the safari with a temple visit” → and the plan updates instantly.
+The magic moment: the traveler can click on any day (Day 1, Day 2, Day 3…) and see
+what’s possible for that day.
+For example, Day 2 in Galle could show:
+Hotels nearby with photos, prices, and ratings.
+Activities with pictures, like “Cultural tour of Galle Fort” or “Turtle sanctuary visit.”
+4. Social inspiration (but smart, not spammy)
+5. Confirmation and export
+6. Why this flow works
+All of these are fetched fresh from providers (so the details are always up-to-date), but
+shown beautifully inside the site.
+The traveler can pick hotels and activities they like, and the itinerary updates with their
+choices.
+Alongside the hotel/activity cards, there’s a small row of relevant social videos (from
+YouTube Shorts, Instagram reels, TikTok, etc.).
+Example: while looking at Galle activities, they see 2–3 short clips of travelers walking
+through Galle Fort or feeding turtles.
+The app never overwhelms them with dozens of videos just the right ones to spark
+excitement.
+Once the traveler is happy with the plan, the app asks:
+“Do these dates look right? November 10–16?”
+At this point, it can also show affiliate booking links: hotels, flights, tours so if they book,
+you earn commission.
+Even if they don’t book, they can:
+Save their trip by logging in quickly (Google/Apple/email).
+Download a PDF with their full itinerary, photos, and booking links.
+Email it to themselves or friends to discuss.
+Easy to start: no forms, no friction just chat.
+Feels personal: itineraries adjust naturally to their likes/dislikes.
+Visually engaging: photos + short videos bring the plan to life without overwhelming.
+Always fresh: hotels and activities are shown live from providers.
+Clear next step: book now, or save the plan for later (both give you a way to monetize or
+capture leads).
+Persistence & User Identity
+Monetization Opportunities
+Why persistence matters:
+Saves itineraries → user can return.
+Lets you remarket (via email).
+Unlocks premium features later (save/share, collaborative planning with friends).
+Login Strategy:
+Google, Apple, Facebook login, email = easy, familiar → trust booster.
+Keep guest mode too → not everyone wants to log in immediately. Prompt login only
+when they want to:
+Save itinerary
+Export PDF/email
+Get affiliate booking links
+1. Affiliate (primary)
+Flights, Hotels, Activities.
+Direct integrations with providers.
+Once activities & dates are narrowed:
+Show affiliate links for:
+Flights (Skyscanner, Google Flights affiliate, Kayak)
+Stays (Booking.com, Airbnb affiliate, Agoda)
+Activities (GetYourGuide, Viator affiliate, Klook)
+You could also do sponsored placement (partners pay to push their tours/stays
+higher).
+2. Lead generation
+Collect email + preferences → drip campaign → monetize through ads/affiliates.
+3. Premium subscription (later stage)
+Pro users get:
+Premium itineraries (curated by experts).
+Personalized local guides.
+Travel insurance add-ons.	
