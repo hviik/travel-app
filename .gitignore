@@ -24,6 +24,12 @@ yarn-error.log*
 
 # Local env files
 .env*.local
+.env
+
+# Documentation and reference files
+*.md
+*.txt
+*.pdf
 
 # Vercel
 .vercel
