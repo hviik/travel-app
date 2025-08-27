@@ -392,7 +392,7 @@ export default function LandingPage() {
           </div>
           
           <div className={styles.footerBottom}>
-            <p>&copy; 2024 TravelAI. All rights reserved.</p>
+            <p>&copy; 2025 TravelAI. All rights reserved.</p>
             <p>Made with <Heart size={16} className={styles.heartIcon} /> for travelers worldwide</p>
           </div>
         </div>
