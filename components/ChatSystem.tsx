@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
-import { Send, X, Minimize2, Maximize2, MapPin, Clock, Users, DollarSign } from 'lucide-react';
+import { Send, X, Minimize2, Maximize2, MapPin, Clock, Users, DollarSign, ShoppingBag } from 'lucide-react';
 import styles from '../styles/ChatSystem.module.css';
+import BookingGateways from './BookingGateways';
 
 interface Message {
   role: 'user' | 'assistant';
@@ -27,16 +28,61 @@ interface ChatSystemProps {
 }
 
 export default function ChatSystem({ isOpen, onClose, initialMessage }: ChatSystemProps) {
-  const [messages, setMessages] = useState<Message[]>([
-    { role: 'assistant', content: 'Hi! I\'m Tia, your personal travel agent. I\'d love to help you plan the perfect trip. Tell me about your travel dreams!' }
-  ]);
+  const [messages, setMessages] = useState<Message[]>([]);
   const [inputMessage, setInputMessage] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [itinerary, setItinerary] = useState<Itinerary | null>(null);
   const [showItinerary, setShowItinerary] = useState(false);
   const [hoveredDay, setHoveredDay] = useState<number | null>(null);
   const [expandedDay, setExpandedDay] = useState<number | null>(null);
+  const [showBookingGateway, setShowBookingGateway] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  // Load chat history from localStorage on component mount
+  useEffect(() => {
+    const savedMessages = localStorage.getItem('tia-chat-history');
+    if (savedMessages) {
+      try {
+        setMessages(JSON.parse(savedMessages));
+      } catch (error) {
+        console.error('Failed to load chat history:', error);
+        setMessages([
+          { role: 'assistant', content: 'Hi! I\'m Tia, your personal travel agent. I\'d love to help you plan the perfect trip. Tell me about your travel dreams!' }
+        ]);
+      }
+    } else {
+      setMessages([
+        { role: 'assistant', content: 'Hi! I\'m Tia, your personal travel agent. I\'d love to help you plan the perfect trip. Tell me about your travel dreams!' }
+      ]);
+    }
+  }, []);
+
+  // Save messages to localStorage whenever messages change
+  useEffect(() => {
+    if (messages.length > 0) {
+      localStorage.setItem('tia-chat-history', JSON.stringify(messages));
+    }
+  }, [messages]);
+
+  // Load and save itinerary to localStorage
+  useEffect(() => {
+    const savedItinerary = localStorage.getItem('tia-itinerary');
+    if (savedItinerary) {
+      try {
+        const parsedItinerary = JSON.parse(savedItinerary);
+        setItinerary(parsedItinerary);
+        setShowItinerary(true);
+      } catch (error) {
+        console.error('Failed to load itinerary:', error);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    if (itinerary) {
+      localStorage.setItem('tia-itinerary', JSON.stringify(itinerary));
+    }
+  }, [itinerary]);
 
   useEffect(() => {
     if (initialMessage && initialMessage.trim()) {
@@ -183,12 +229,21 @@ export default function ChatSystem({ isOpen, onClose, initialMessage }: ChatSyst
         <div className={styles.itineraryDeck}>
           <div className={styles.itineraryHeader}>
             <h3>{itinerary.title}</h3>
-            <button 
-              onClick={() => setShowItinerary(false)}
-              className={styles.minimizeButton}
-            >
-              <Minimize2 size={16} />
-            </button>
+            <div className={styles.itineraryActions}>
+              <button 
+                onClick={() => setShowBookingGateway(true)}
+                className={styles.bookingButton}
+                title="Book this trip"
+              >
+                <ShoppingBag size={16} />
+              </button>
+              <button 
+                onClick={() => setShowItinerary(false)}
+                className={styles.minimizeButton}
+              >
+                <Minimize2 size={16} />
+              </button>
+            </div>
           </div>
           
           <div className={styles.itineraryContent}>
@@ -249,6 +304,13 @@ export default function ChatSystem({ isOpen, onClose, initialMessage }: ChatSyst
           </div>
         </div>
       )}
+
+      {/* Booking Gateway */}
+      <BookingGateways 
+        isOpen={showBookingGateway}
+        onClose={() => setShowBookingGateway(false)}
+        itinerary={itinerary}
+      />
     </div>
   );
 }

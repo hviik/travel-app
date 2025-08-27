@@ -1,18 +1,24 @@
-/* ===== Global design tokens (app-wide) ===== */
+/* ===== Custom Color Palette ===== */
 :root {
-  --primary-blue: #2563eb;
-  --primary-blue-light: #3b82f6;
-  --primary-blue-accent: #1d4ed8;
+  /* Your Beautiful 5-Color Palette */
+  --mindaro: #bce784;
+  --emerald: #5dd39e;
+  --blue-munsell: #348aa7;
+  --ultra-violet: #525174;
+  --english-violet: #513b56;
 
-  --secondary-dark: #1e293b;
-  --secondary-medium: #475569;
-  --secondary-light: #64748b;
+  /* Background */
+  --bg-primary: #ffffff;
+  --bg-glass: rgba(255, 255, 255, 0.8);
+  --bg-glass-strong: rgba(255, 255, 255, 0.95);
+  
+  /* Text Colors */
+  --text-primary: #2d2d2d;
+  --text-secondary: #525174;
+  --text-light: rgba(45, 45, 45, 0.7);
+  --text-white: #ffffff;
 
-  --accent-success: #10b981;
-  --accent-warning: #f59e0b;
-  --accent-danger: #ef4444;
-  --accent-purple: #8b5cf6;
-
+  /* Neutral Grays - Clean & Modern */
   --neutral-50: #f8fafc;
   --neutral-100: #f1f5f9;
   --neutral-200: #e2e8f0;
@@ -24,18 +30,21 @@
   --neutral-800: #1e293b;
   --neutral-900: #0f172a;
 
+  /* Surface Colors */
   --surface-primary: #ffffff;
   --surface-secondary: #f8fafc;
   --surface-elevated: #ffffff;
-  --surface-dark: #1e293b;
+  --surface-glass: rgba(255, 255, 255, 0.7);
 
-  --border-light: #e2e8f0;
-  --border-medium: #cbd5e1;
-  --border-dark: #94a3b8;
-
-  --hover-overlay: rgba(37, 99, 235, 0.05);
-  --active-overlay: rgba(37, 99, 235, 0.1);
-  --focus-ring: rgba(37, 99, 235, 0.3);
+  /* Glassmorphism Effects */
+  --glass-border: rgba(255, 255, 255, 0.18);
+  --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+  --glass-backdrop: blur(20px);
+  
+  /* Interactive States */
+  --hover-overlay: rgba(93, 211, 158, 0.1);
+  --active-overlay: rgba(52, 138, 167, 0.15);
+  --focus-ring: rgba(93, 211, 158, 0.4);
 
   --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
   --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);

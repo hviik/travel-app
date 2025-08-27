@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { useChatStore } from '../store/chatStore';
 import styles from '../styles/LandingPage.module.css';
+import chatStyles from '../styles/ChatSystem.module.css';
 import { 
   Heart, 
   Backpack, 
@@ -30,11 +31,50 @@ const placeholderTexts = [
 ];
 
 const destinations = [
-  { name: 'Sri Lanka', subtitle: 'Culture & Wildlife', icon: '🏝️' },
-  { name: 'Paris', subtitle: 'Romance & Art', icon: '🏛️' },
-  { name: 'Japan', subtitle: 'Tradition & Innovation', icon: '⛰️' },
-  { name: 'Thailand', subtitle: 'Beaches & Adventure', icon: '🌊' }
+  { name: 'Sri Lanka', subtitle: 'Culture & Wildlife', imageId: '1506905925346-21168ba23d2e' },
+  { name: 'Paris', subtitle: 'Romance & Art', imageId: '1502602898536-47ad22581b52' },
+  { name: 'Japan', subtitle: 'Tradition & Innovation', imageId: '1493976040374-85c8e12f0c0e' },
+  { name: 'Thailand', subtitle: 'Beaches & Adventure', imageId: '1506665531195-3566af2b4dfa' }
 ];
+
+const itineraryPreviews = {
+  'paris': {
+    title: 'Romantic Paris Getaway',
+    duration: '5 Days',
+    days: [
+      { day: 1, title: 'Arrival & Seine River', activities: ['Airport transfer', 'Seine cruise', 'Eiffel Tower sunset'] },
+      { day: 2, title: 'Art & Culture', activities: ['Louvre Museum', 'Montmartre district', 'Sacré-Cœur'] },
+      { day: 3, title: 'Royal Versailles', activities: ['Palace of Versailles', 'Gardens tour', 'Marie Antoinette estate'] }
+    ]
+  },
+  'orlando': {
+    title: 'Magical Orlando Adventure',
+    duration: '7 Days',
+    days: [
+      { day: 1, title: 'Magic Kingdom', activities: ['Disney character breakfast', 'Classic attractions', 'Fireworks show'] },
+      { day: 2, title: 'EPCOT Discovery', activities: ['World Showcase', 'Future World', 'Cultural dining'] },
+      { day: 3, title: 'Universal Studios', activities: ['Harry Potter world', 'Thrill rides', 'City Walk'] }
+    ]
+  },
+  'japan': {
+    title: 'Japan Discovery Journey',
+    duration: '10 Days',
+    days: [
+      { day: 1, title: 'Tokyo Arrival', activities: ['Shibuya crossing', 'Senso-ji temple', 'Sushi dinner'] },
+      { day: 2, title: 'Modern Tokyo', activities: ['Harajuku district', 'Meiji shrine', 'Robot restaurant'] },
+      { day: 3, title: 'Mt. Fuji & Hakone', activities: ['Lake Ashi cruise', 'Hot springs', 'Traditional ryokan'] }
+    ]
+  },
+  'bali': {
+    title: 'Bali Beach & Adventure',
+    duration: '6 Days',
+    days: [
+      { day: 1, title: 'Seminyak Beach', activities: ['Beach club', 'Sunset cocktails', 'Local seafood'] },
+      { day: 2, title: 'Ubud Culture', activities: ['Rice terraces', 'Monkey forest', 'Traditional spa'] },
+      { day: 3, title: 'Island Hopping', activities: ['Nusa Penida tour', 'Snorkeling', 'Beach picnic'] }
+    ]
+  }
+};
 
 export default function LandingPage() {
   const [currentPlaceholder, setCurrentPlaceholder] = useState(0);
@@ -51,6 +91,8 @@ export default function LandingPage() {
   const [pendingMessage, setPendingMessage] = useState('');
   const [chatMinimized, setChatMinimized] = useState(false);
   const [hasActiveChat, setHasActiveChat] = useState(false);
+  const [lastChatPreview, setLastChatPreview] = useState('');
+  const [hoveredItinerary, setHoveredItinerary] = useState<string | null>(null);
   
   const router = useRouter();
   const { sendMessage } = useChatStore();
@@ -113,6 +155,44 @@ export default function LandingPage() {
     }
   }, [currentPlaceholder, isTyping]);
 
+  // Check for existing chat history and itinerary on mount
+  useEffect(() => {
+    const savedMessages = localStorage.getItem('tia-chat-history');
+    const savedItinerary = localStorage.getItem('tia-itinerary');
+    
+    if (savedMessages) {
+      try {
+        const messages = JSON.parse(savedMessages);
+        if (messages.length > 1) { // More than just the initial greeting
+          setHasActiveChat(true);
+          // Get the last user or assistant message for preview
+          const lastMessage = messages[messages.length - 1];
+          if (lastMessage) {
+            const preview = lastMessage.content.substring(0, 50) + (lastMessage.content.length > 50 ? '...' : '');
+            setLastChatPreview(preview);
+          }
+        }
+      } catch (error) {
+        console.error('Failed to load chat history:', error);
+      }
+    }
+    
+    // If there's a saved itinerary, make sure chat is active
+    if (savedItinerary) {
+      try {
+        const itinerary = JSON.parse(savedItinerary);
+        if (itinerary && itinerary.title) {
+          setHasActiveChat(true);
+          if (!lastChatPreview) {
+            setLastChatPreview(`Itinerary: ${itinerary.title}`);
+          }
+        }
+      } catch (error) {
+        console.error('Failed to load itinerary:', error);
+      }
+    }
+  }, []);
+
   useEffect(() => {
     const handleScroll = () => {
       const scrollY = window.scrollY;
@@ -122,13 +202,10 @@ export default function LandingPage() {
       if (scrollY > 800 && selectedTravelType) {
         setSelectedTravelType(null);
       }
-      
-      // Auto-minimize old chat when scrolled away from hero
-      // Remove old chat minimization logic since we have new chat system
     };
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
-  }, [selectedTravelType, showChat, chatMinimized]);
+  }, [selectedTravelType]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -191,7 +268,12 @@ export default function LandingPage() {
               <span className={styles.logoText}>TravelAI</span>
             </div>
             <div className={styles.navLinks}>
-              <button className={styles.signInBtn}>Sign In</button>
+              <button 
+                className={styles.signInBtn}
+                onClick={() => router.push('/auth')}
+              >
+                Sign In
+              </button>
             </div>
           </nav>
 
@@ -256,19 +338,190 @@ export default function LandingPage() {
           <h2>How I'll help you plan the perfect trip</h2>
           <div className={styles.steps}>
             <div className={styles.step}>
-              <div className={styles.stepNumber}>1</div>
+              <div className={styles.stepNumber}>⊙</div>
               <h3>Share Your Dreams</h3>
               <p>Tell me about your ideal trip in your own words. I love hearing about your travel dreams and preferences.</p>
             </div>
             <div className={styles.step}>
-              <div className={styles.stepNumber}>2</div>
+              <div className={styles.stepNumber}>⊚</div>
               <h3>Get Personalized Ideas</h3>
               <p>I'll create beautiful itineraries just for you, perfectly tailored to your style and interests.</p>
             </div>
             <div className={styles.step}>
-              <div className={styles.stepNumber}>3</div>
+              <div className={styles.stepNumber}>⊛</div>
               <h3>Refine Together</h3>
               <p>We'll work together to perfect your plan, and I'll help you find the best deals when you're ready to book.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Example Itineraries */}
+      <div className={styles.exampleItineraries}>
+        <div className={styles.sectionContent}>
+          <h2>Curated Itineraries for Every Traveler</h2>
+          <p className={styles.sectionSubtitle}>Discover handcrafted journeys tailored to your travel style</p>
+          
+          <div className={styles.itineraryGrid}>
+            {/* Couple Itinerary */}
+            <div className={styles.itineraryCard}>
+              <div className={styles.itineraryImage}>
+                <img 
+                  src="https://images.unsplash.com/photo-1502602898536-47ad22581b52?w=400&h=300&fit=crop&crop=center"
+                  alt="Romantic Paris Getaway"
+                  className={styles.itineraryImg}
+                  loading="lazy"
+                />
+                <div className={styles.itineraryTag}>
+                  <Heart size={14} />
+                  <span>Couple</span>
+                </div>
+              </div>
+              <div className={styles.itineraryContent}>
+                <h3>Romantic Paris Getaway</h3>
+                <p>5 days of romance, culture, and culinary delights in the City of Love</p>
+                <div className={styles.itineraryMeta}>
+                  <span className={styles.duration}>5 Days</span>
+                  <span className={styles.price}>From $2,800</span>
+                </div>
+                <button className={styles.itineraryButton} onClick={() => {
+                  setMessage("I'm interested in the Romantic Paris Getaway itinerary");
+                  handleSubmit(new Event('submit') as any);
+                }}>
+                  Customize This Trip
+                </button>
+              </div>
+              
+              {/* Preview Button */}
+              <button 
+                className={styles.previewButton}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setHoveredItinerary('paris');
+                }}
+              >
+                View Details
+              </button>
+            </div>
+
+            {/* Family Itinerary */}
+            <div className={styles.itineraryCard}>
+              <div className={styles.itineraryImage}>
+                <img 
+                  src="https://images.unsplash.com/photo-1566073771259-6a8506099945?w=400&h=300&fit=crop&crop=center"
+                  alt="Magical Orlando Adventure"
+                  className={styles.itineraryImg}
+                  loading="lazy"
+                />
+                <div className={styles.itineraryTag}>
+                  <Users size={14} />
+                  <span>Family</span>
+                </div>
+              </div>
+              <div className={styles.itineraryContent}>
+                <h3>Magical Orlando Adventure</h3>
+                <p>7 days of family fun with theme parks, attractions, and memorable experiences</p>
+                <div className={styles.itineraryMeta}>
+                  <span className={styles.duration}>7 Days</span>
+                  <span className={styles.price}>From $4,200</span>
+                </div>
+                <button className={styles.itineraryButton} onClick={() => {
+                  setMessage("I'm interested in the Magical Orlando Adventure itinerary");
+                  handleSubmit(new Event('submit') as any);
+                }}>
+                  Customize This Trip
+                </button>
+              </div>
+              
+              <button 
+                className={styles.previewButton}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setHoveredItinerary('orlando');
+                }}
+              >
+                View Details
+              </button>
+            </div>
+
+            {/* Solo Itinerary */}
+            <div className={styles.itineraryCard}>
+              <div className={styles.itineraryImage}>
+                <img 
+                  src="https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=400&h=300&fit=crop&crop=center"
+                  alt="Japan Discovery Journey"
+                  className={styles.itineraryImg}
+                  loading="lazy"
+                />
+                <div className={styles.itineraryTag}>
+                  <Backpack size={14} />
+                  <span>Solo</span>
+                </div>
+              </div>
+              <div className={styles.itineraryContent}>
+                <h3>Japan Discovery Journey</h3>
+                <p>10 days exploring culture, cuisine, and traditions from Tokyo to Kyoto</p>
+                <div className={styles.itineraryMeta}>
+                  <span className={styles.duration}>10 Days</span>
+                  <span className={styles.price}>From $3,500</span>
+                </div>
+                <button className={styles.itineraryButton} onClick={() => {
+                  setMessage("I'm interested in the Japan Discovery Journey itinerary");
+                  handleSubmit(new Event('submit') as any);
+                }}>
+                  Customize This Trip
+                </button>
+              </div>
+              
+              <button 
+                className={styles.previewButton}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setHoveredItinerary('japan');
+                }}
+              >
+                View Details
+              </button>
+            </div>
+
+            {/* Friends Itinerary */}
+            <div className={styles.itineraryCard}>
+              <div className={styles.itineraryImage}>
+                <img 
+                  src="https://images.unsplash.com/photo-1537953773345-d172ccf13cf1?w=400&h=300&fit=crop&crop=center"
+                  alt="Bali Beach & Adventure"
+                  className={styles.itineraryImg}
+                  loading="lazy"
+                />
+                <div className={styles.itineraryTag}>
+                  <Users size={14} />
+                  <span>Friends</span>
+                </div>
+              </div>
+              <div className={styles.itineraryContent}>
+                <h3>Bali Beach & Adventure</h3>
+                <p>6 days of beaches, temples, and nightlife perfect for groups of friends</p>
+                <div className={styles.itineraryMeta}>
+                  <span className={styles.duration}>6 Days</span>
+                  <span className={styles.price}>From $1,800</span>
+                </div>
+                <button className={styles.itineraryButton} onClick={() => {
+                  setMessage("I'm interested in the Bali Beach & Adventure itinerary");
+                  handleSubmit(new Event('submit') as any);
+                }}>
+                  Customize This Trip
+                </button>
+              </div>
+              
+              <button 
+                className={styles.previewButton}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setHoveredItinerary('bali');
+                }}
+              >
+                View Details
+              </button>
             </div>
           </div>
         </div>
@@ -277,7 +530,7 @@ export default function LandingPage() {
       {/* Destinations */}
       <div className={styles.examples}>
         <div className={styles.sectionContent}>
-          <h2>Destinations I love helping with</h2>
+          <h2>Popular Destinations</h2>
           <p className={styles.sectionSubtitle}>Click any destination to start planning your perfect trip there</p>
           <div className={styles.destinationGrid}>
             {destinations.map((destination, index) => (
@@ -287,7 +540,12 @@ export default function LandingPage() {
                 onClick={() => handleDestinationClick(destination)}
               >
                 <div className={styles.destinationImage}>
-                  <span className={styles.destinationIcon}>{destination.icon}</span>
+                  <img 
+                    src={`https://images.unsplash.com/photo-${destination.imageId}?w=400&h=300&fit=crop&crop=center`}
+                    alt={destination.name}
+                    className={styles.destinationImg}
+                    loading="lazy"
+                  />
                 </div>
                 <h3>{destination.name}</h3>
                 <p>{destination.subtitle}</p>
@@ -410,13 +668,15 @@ export default function LandingPage() {
 
       {/* Floating Chat Widget */}
       {hasActiveChat && !showChatSystem && (
-        <div className={styles.floatingChatWidget} onClick={() => {
+        <div className={chatStyles.floatingChatWidget} onClick={() => {
           setShowChatSystem(true);
           setChatMinimized(false);
         }}>
-          <div className={styles.widgetAvatar}>T</div>
-          <span className={styles.widgetText}>Chat with Tia</span>
-          <div className={styles.widgetDot}></div>
+          <div className={chatStyles.widgetAvatar}>T</div>
+          <div className={chatStyles.widgetContent}>
+            <span className={chatStyles.widgetText}>Tia</span>
+            <div className={chatStyles.widgetDot}></div>
+          </div>
         </div>
       )}
 
@@ -436,6 +696,39 @@ export default function LandingPage() {
           </button>
         </form>
       </div>
+
+      {/* Itinerary Preview Modal */}
+      {hoveredItinerary && (
+        <div className={styles.itineraryPreview} onClick={() => setHoveredItinerary(null)}>
+          <div className={styles.previewModal} onClick={(e) => e.stopPropagation()}>
+            <button 
+              className={styles.previewClose}
+              onClick={() => setHoveredItinerary(null)}
+            >
+              ×
+            </button>
+            <div className={styles.previewHeader}>
+              <h4>{itineraryPreviews[hoveredItinerary as keyof typeof itineraryPreviews]?.title}</h4>
+              <span>{itineraryPreviews[hoveredItinerary as keyof typeof itineraryPreviews]?.duration}</span>
+            </div>
+            <div className={styles.previewDays}>
+              {itineraryPreviews[hoveredItinerary as keyof typeof itineraryPreviews]?.days.map((day: any, index: number) => (
+                <div key={index} className={styles.previewDay}>
+                  <div className={styles.dayNumber}>{day.day}</div>
+                  <div className={styles.dayInfo}>
+                    <h5>{day.title}</h5>
+                    <ul>
+                      {day.activities.map((activity: string, actIndex: number) => (
+                        <li key={actIndex}>{activity}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

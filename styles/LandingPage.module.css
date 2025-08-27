@@ -66,10 +66,10 @@
   justify-content: space-between;
   align-items: center;
   padding: 1rem 2rem;
-  background: rgba(255, 255, 255, 0.8);
-  -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.7);
+  -webkit-backdrop-filter: blur(30px);
+  backdrop-filter: blur(30px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 50px;
   position: fixed;
   top: 1rem;
@@ -78,7 +78,7 @@
   max-width: 600px;
   width: calc(100% - 2rem);
   z-index: 100;
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 8px 32px rgba(15, 23, 42, 0.08), 0 1px 0 rgba(255, 255, 255, 0.5) inset;
   transition: all 0.3s ease;
 }
 
@@ -154,6 +154,7 @@
   padding: 6rem 1.5rem 2rem;
   position: relative;
   z-index: 10;
+  background: linear-gradient(135deg, #ffffff 0%, rgba(188, 231, 132, 0.05) 50%, rgba(188, 231, 132, 0.1) 100%);
 }
 
 .content {
@@ -193,7 +194,7 @@
 /* ====== TRAVEL TYPE SELECTION ====== */
 .travelTypeSection {
   padding: 5rem 1.5rem;
-  background: rgba(248, 250, 252, 0.5);
+  background: linear-gradient(135deg, rgba(188, 231, 132, 0.1) 0%, rgba(93, 211, 158, 0.08) 50%, rgba(93, 211, 158, 0.12) 100%);
   text-align: center;
 }
 
@@ -223,43 +224,46 @@
   gap: 0.5rem;
   padding: 1.25rem 1rem;
   border: none;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.6);
-  -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 20px;
+  background: var(--bg-glass);
+  -webkit-backdrop-filter: var(--glass-backdrop);
+  backdrop-filter: var(--glass-backdrop);
+  border: 1px solid var(--glass-border);
   cursor: pointer;
   transition: all 0.3s ease;
   min-width: 100px;
   -webkit-user-select: none;
   user-select: none;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04), 0 1px 0 rgba(255, 255, 255, 0.4) inset;
 }
 
 .travelType:hover {
-  transform: translateY(-2px);
-  background: rgba(255, 255, 255, 0.8);
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+  transform: translateY(-3px);
+  background: var(--bg-glass-strong);
+  box-shadow: var(--glass-shadow);
+  border-color: var(--emerald);
 }
 
 .travelType.selected {
-  background: rgba(34, 197, 94, 0.1);
-  border-color: rgba(34, 197, 94, 0.3);
-  transform: translateY(-2px);
+  background: rgba(37, 99, 235, 0.04);
+  border-color: rgba(37, 99, 235, 0.2);
+  transform: translateY(-3px);
   transition: all 0.3s ease;
+  box-shadow: 0 8px 24px rgba(37, 99, 235, 0.08), 0 1px 0 rgba(255, 255, 255, 0.7) inset;
 }
 
 .travelTypeIcon {
-  color: rgba(15, 23, 42, 0.6);
+  color: #666666;
   transition: all 0.3s ease;
 }
 
 .travelType:hover .travelTypeIcon {
-  color: rgba(15, 23, 42, 0.8);
+  color: #404040;
   transform: scale(1.1);
 }
 
 .travelType.selected .travelTypeIcon {
-  color: #0ea5e9;
+  color: #2563eb;
 }
 
 .travelTypeLabel {
@@ -271,7 +275,7 @@
 /* ====== FEATURES SECTION ====== */
 .featuresSection {
   padding: 4rem 1.5rem;
-  background: rgba(255, 255, 255, 0.4);
+  background: linear-gradient(135deg, rgba(93, 211, 158, 0.12) 0%, rgba(52, 138, 167, 0.08) 50%, rgba(52, 138, 167, 0.12) 100%);
   text-align: center;
 }
 
@@ -283,7 +287,7 @@
 .featuresTitle {
   font-size: 2rem;
   font-weight: 700;
-  color: rgba(15, 23, 42, 0.9);
+  color: var(--ultra-violet);
   margin-bottom: 2.5rem;
 }
 
@@ -312,19 +316,19 @@
 }
 
 .featureIcon {
-  color: rgba(15, 23, 42, 0.5);
+  color: var(--blue-munsell);
   transition: all 0.2s ease;
 }
 
 .featureItem:hover .featureIcon {
-  color: rgba(15, 23, 42, 0.8);
+  color: var(--emerald);
   transform: translateY(-1px);
 }
 
 .featureItem .featureTitle {
   font-size: 0.875rem;
   font-weight: 600;
-  color: #0f172a;
+  color: var(--ultra-violet);
 }
 
 .featureTooltip {
@@ -332,17 +336,17 @@
   top: -100px;
   left: 50%;
   transform: translateX(-50%) translateY(10px) scale(0.9);
-  background: rgba(255, 255, 255, 0.95);
-  -webkit-backdrop-filter: blur(25px);
-  backdrop-filter: blur(25px);
-  border: 1px solid rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.9);
+  -webkit-backdrop-filter: blur(30px);
+  backdrop-filter: blur(30px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
   border-radius: 20px;
   padding: 1rem 1.5rem;
   font-size: 0.85rem;
   color: rgba(15, 23, 42, 0.8);
   max-width: 240px;
   text-align: center;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08), 0 1px 0 rgba(255, 255, 255, 0.5) inset;
   z-index: 100;
   opacity: 0;
   visibility: hidden;
@@ -652,10 +656,10 @@
   background-clip: text;
 }
 
-/* ====== “HOW IT WORKS” ====== */
+/* ====== "HOW IT WORKS" ====== */
 .howItWorks {
   padding: 6.5rem 1.5rem;
-  background: linear-gradient(180deg, rgba(255,255,255,.9), rgba(240,253,250,.6));
+  background: linear-gradient(135deg, rgba(52, 138, 167, 0.12) 0%, rgba(82, 81, 116, 0.08) 50%, rgba(82, 81, 116, 0.12) 100%);
   text-align: center;
   position: relative;
 }
@@ -666,7 +670,7 @@
   font-size: clamp(2rem, 3.5vw, 3rem);
   font-weight: 800;
   margin-bottom: 1rem;
-  color: rgba(15, 23, 42, 0.9);
+  color: var(--ultra-violet);
 }
 
 .steps {
@@ -679,42 +683,457 @@
 .step {
   text-align: center;
   padding: 2.25rem 1.75rem;
-  border-radius: 20px;
-  background: rgba(255,255,255,.8);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
-  border: 1px solid rgba(2, 132, 199, .08);
-  box-shadow: 0 24px 48px rgba(2, 132, 199, .08);
-  transition: transform .25s ease, box-shadow .25s ease, background .25s ease;
+  border-radius: 24px;
+  background: var(--bg-glass);
+  -webkit-backdrop-filter: var(--glass-backdrop);
+  backdrop-filter: var(--glass-backdrop);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  transition: transform .3s ease, box-shadow .3s ease, background .3s ease;
   position: relative; overflow: hidden;
 }
-.step:hover { transform: translateY(-6px); box-shadow: 0 32px 64px rgba(34, 197, 94, .14); }
+.step:hover { 
+  transform: translateY(-8px); 
+  box-shadow: 0 16px 48px rgba(15, 23, 42, 0.12), 0 1px 0 rgba(255, 255, 255, 0.6) inset;
+  background: rgba(255, 255, 255, 0.75);
+}
 
 
 .stepNumber {
   width: 68px; height: 68px; margin: 0 auto 1rem;
-  display: grid; place-items: center; color:#fff; font-weight: 900; font-size: 1.6rem;
+  display: grid; place-items: center; 
+  font-size: 2.5rem;
+  font-weight: 400;
+  color: var(--ultra-violet);
   border-radius: 999px;
-  background: linear-gradient(135deg, #22c55e, #0ea5e9);
-  box-shadow: 0 14px 32px rgba(34, 197, 94, .25);
+  background: var(--bg-glass-strong);
+  -webkit-backdrop-filter: var(--glass-backdrop);
+  backdrop-filter: var(--glass-backdrop);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
 }
 
-.step h3 { font-size: 1.35rem; font-weight: 800; color: #0f172a; margin-bottom: .5rem; }
-.step p  { color: rgba(15, 23, 42, .66); line-height: 1.7; font-weight: 500; }
+.step h3 { font-size: 1.35rem; font-weight: 800; color: var(--ultra-violet); margin-bottom: .5rem; }
+.step p  { color: var(--text-light); line-height: 1.7; font-weight: 500; }
+
+/* ====== EXAMPLE ITINERARIES ====== */
+.exampleItineraries {
+  padding: 6.5rem 1.5rem;
+  background: linear-gradient(135deg, rgba(82, 81, 116, 0.12) 0%, rgba(81, 59, 86, 0.08) 50%, rgba(81, 59, 86, 0.12) 100%);
+  text-align: center;
+}
+
+.exampleItineraries h2 {
+  font-size: clamp(2rem, 3.5vw, 3rem);
+  font-weight: 800;
+  margin-bottom: 1rem;
+  color: var(--english-violet);
+}
+
+.itineraryGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 2rem;
+  margin-top: 3rem;
+}
+
+.itineraryCard {
+  background: rgba(255, 255, 255, 0.8);
+  -webkit-backdrop-filter: blur(25px);
+  backdrop-filter: blur(25px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 24px;
+  overflow: visible;
+  transition: all 0.3s ease;
+  box-shadow: 0 8px 32px rgba(15, 23, 42, 0.06), 0 1px 0 rgba(255, 255, 255, 0.4) inset;
+  position: relative;
+}
+
+.itineraryCard:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.08), 0 1px 0 rgba(255, 255, 255, 0.6) inset;
+  border-color: rgba(37, 99, 235, 0.15);
+}
+
+.itineraryImage {
+  position: relative;
+  height: 200px;
+  overflow: hidden;
+  background: linear-gradient(135deg, rgba(248, 250, 252, 0.8), rgba(241, 245, 249, 0.8));
+  border-radius: 24px 24px 0 0;
+}
+
+.imagePlaceholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 4rem;
+  background: linear-gradient(135deg, rgba(248, 250, 252, 0.6), rgba(241, 245, 249, 0.6));
+  position: relative;
+}
+
+.itineraryImg,
+.destinationImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: all 0.4s ease;
+  filter: blur(0px);
+  opacity: 0;
+  animation: imageLoad 0.6s ease-out forwards;
+}
+
+@keyframes imageLoad {
+  from {
+    opacity: 0;
+    filter: blur(20px);
+    transform: scale(1.1);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0px);
+    transform: scale(1);
+  }
+}
+
+.itineraryImg:not([src]),
+.destinationImg:not([src]) {
+  opacity: 0.3;
+  filter: blur(15px);
+  background: linear-gradient(45deg, var(--mindaro), var(--emerald), var(--blue-munsell));
+  background-size: 400% 400%;
+  animation: shimmer 2s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.itineraryImg[src=""],
+.destinationImg[src=""] {
+  opacity: 0.3;
+  filter: blur(15px);
+  background: linear-gradient(45deg, var(--mindaro), var(--emerald), var(--blue-munsell));
+  background-size: 400% 400%;
+  animation: shimmer 2s ease-in-out infinite;
+}
+
+.itineraryTag {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  background: var(--english-violet);
+  color: white;
+  padding: 0.5rem 0.75rem;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  box-shadow: 0 4px 12px rgba(81, 59, 86, 0.4);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.itineraryContent {
+  padding: 1.5rem;
+  text-align: left;
+}
+
+.itineraryContent h3 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: rgba(15, 23, 42, 0.9);
+  margin-bottom: 0.5rem;
+}
+
+.itineraryContent p {
+  color: rgba(15, 23, 42, 0.7);
+  line-height: 1.5;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+}
+
+.itineraryMeta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid rgba(15, 23, 42, 0.1);
+}
+
+.duration {
+  font-size: 0.85rem;
+  color: rgba(15, 23, 42, 0.6);
+  font-weight: 500;
+}
+
+.price {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+.itineraryButton {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  background: var(--emerald);
+  border: none;
+  border-radius: 12px;
+  color: white;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(93, 211, 158, 0.3);
+}
+
+.itineraryButton:hover {
+  background: var(--blue-munsell);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(52, 138, 167, 0.4);
+}
+
+.previewButton {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  padding: 0.5rem 1rem;
+  background: rgba(255, 255, 255, 0.95);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+  color: var(--ultra-violet);
+  font-weight: 600;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.itineraryCard:hover .previewButton {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.previewButton:hover {
+  background: rgba(255, 255, 255, 1);
+  color: var(--emerald);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(93, 211, 158, 0.3);
+}
+
+/* ====== ITINERARY MODAL PREVIEW ====== */
+.itineraryPreview {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.4);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  animation: fadeInModal 0.3s ease-out;
+}
+
+@keyframes fadeInModal {
+  from {
+    opacity: 0;
+    backdrop-filter: blur(0px);
+  }
+  to {
+    opacity: 1;
+    backdrop-filter: blur(10px);
+  }
+}
+
+.previewModal {
+  background: rgba(255, 255, 255, 0.95);
+  -webkit-backdrop-filter: blur(30px);
+  backdrop-filter: blur(30px);
+  border: 1px solid var(--glass-border);
+  border-radius: 24px;
+  padding: 2rem;
+  max-width: 500px;
+  width: 100%;
+  max-height: 80vh;
+  overflow-y: auto;
+  box-shadow: var(--glass-shadow);
+  animation: slideUpModal 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+}
+
+@keyframes slideUpModal {
+  from {
+    opacity: 0;
+    transform: translateY(30px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.previewClose {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  background: rgba(255, 255, 255, 0.8);
+  border: 1px solid var(--glass-border);
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  color: var(--ultra-violet);
+}
+
+.previewClose:hover {
+  background: rgba(255, 255, 255, 1);
+  transform: scale(1.1);
+}
+
+.previewHeader {
+  text-align: center;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid rgba(82, 81, 116, 0.2);
+}
+
+.previewHeader h4 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--english-violet);
+  margin: 0 0 0.5rem 0;
+}
+
+.previewHeader span {
+  font-size: 1rem;
+  color: var(--blue-munsell);
+  font-weight: 600;
+}
+
+.previewDays {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.previewDay {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  padding: 1rem;
+  background: rgba(255, 255, 255, 0.6);
+  border-radius: 16px;
+  border: 1px solid var(--glass-border);
+}
+
+.dayNumber {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  background: var(--emerald);
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(93, 211, 158, 0.3);
+}
+
+.dayInfo {
+  flex: 1;
+}
+
+.dayInfo h5 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--ultra-violet);
+  margin: 0 0 0.5rem 0;
+}
+
+.dayInfo ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dayInfo li {
+  font-size: 0.9rem;
+  color: var(--text-light);
+  margin-bottom: 0.375rem;
+  padding-left: 1rem;
+  position: relative;
+  line-height: 1.4;
+}
+
+.dayInfo li::before {
+  content: '•';
+  color: var(--emerald);
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-weight: bold;
+}
+
+@media (max-width: 768px) {
+  .previewModal {
+    margin: 1rem;
+    padding: 1.5rem;
+    max-height: 90vh;
+  }
+  
+  .previewDays {
+    gap: 1rem;
+  }
+  
+  .previewDay {
+    padding: 0.75rem;
+    flex-direction: column;
+    text-align: center;
+  }
+  
+  .dayNumber {
+    align-self: center;
+  }
+}
 
 /* ====== EXAMPLES / DESTINATIONS ====== */
 .examples {
   padding: 6.5rem 1.5rem;
-  background: linear-gradient(180deg, rgba(240,253,250,.6), rgba(232, 245, 255, .75));
+  background: linear-gradient(135deg, rgba(81, 59, 86, 0.12) 0%, rgba(82, 81, 116, 0.08) 50%, rgba(52, 138, 167, 0.08) 100%);
   text-align: center;
 }
 .examples h2 {
   font-size: clamp(2rem, 3.5vw, 3rem);
   font-weight: 800;
   margin-bottom: 1rem;
-  color: rgba(15, 23, 42, 0.9);
+  color: white;
 }
-.sectionSubtitle { color: rgba(15,23,42,.6); font-weight: 600; margin-bottom: 2.25rem; }
+.sectionSubtitle { color: rgba(255, 255, 255, 0.7); font-weight: 600; margin-bottom: 2.25rem; }
 
 .destinationGrid {
   display: grid;
@@ -725,22 +1144,22 @@
 
 .destination {
   padding: 2rem 1.6rem;
-  border-radius: 20px;
+  border-radius: 24px;
   cursor: pointer;
-  background: rgba(255,255,255,.8);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  border: 1px solid rgba(2,132,199,.08);
-  box-shadow: 0 24px 48px rgba(2,132,199,.08);
-  transition: transform .25s ease, box-shadow .25s ease, background .25s ease;
+  background: var(--bg-glass);
+  -webkit-backdrop-filter: var(--glass-backdrop);
+  backdrop-filter: var(--glass-backdrop);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  transition: transform .3s ease, box-shadow .3s ease, background .3s ease;
   position: relative; overflow: hidden;
   -webkit-user-select: none;
   user-select: none;
 }
 .destination:hover{ 
-  transform: translateY(-8px); 
-  box-shadow: 0 36px 72px rgba(34,197,94,.16);
-  background: rgba(255,255,255,.9);
+  transform: translateY(-10px); 
+  box-shadow: 0 20px 60px rgba(15, 23, 42, 0.12), 0 1px 0 rgba(255, 255, 255, 0.6) inset;
+  background: rgba(255, 255, 255, 0.8);
 }
 
 
@@ -763,24 +1182,24 @@
   filter: grayscale(0);
   transform: scale(1.1);
 }
-.destination h3 { font-size: 1.35rem; font-weight: 800; color: #0f172a; margin-bottom: .25rem; }
-.destination p  { color: rgba(15,23,42,.6); }
+.destination h3 { font-size: 1.35rem; font-weight: 800; color: white; margin-bottom: .25rem; }
+.destination p  { color: rgba(255, 255, 255, 0.7); }
 
 /* ====== CTA ====== */
 .ctaSection {
   padding: 7rem 1.5rem;
-  background: linear-gradient(180deg, rgba(232,245,255,.7), #ffffff);
+  background: linear-gradient(135deg, rgba(52, 138, 167, 0.08) 0%, rgba(93, 211, 158, 0.05) 50%, #ffffff 100%);
   text-align: center; position: relative;
 }
 .ctaCard {
   max-width: 860px; margin: 0 auto;
   padding: 3rem 2rem;
-  border-radius: 26px;
-  background: rgba(255,255,255,.88);
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
-  border: 1px solid rgba(2,132,199,.12);
-  box-shadow: 0 36px 80px rgba(14,165,233,.18);
+  border-radius: 32px;
+  background: rgba(255, 255, 255, 0.7);
+  -webkit-backdrop-filter: blur(30px);
+  backdrop-filter: blur(30px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 16px 64px rgba(15, 23, 42, 0.08), 0 1px 0 rgba(255, 255, 255, 0.5) inset;
   position: relative; overflow: hidden;
 }
 
@@ -828,23 +1247,64 @@
 }
 
 @media (max-width: 520px) {
-  .hero { padding: 2.25rem 1rem; }
-  .title { font-size: clamp(2rem, 8vw, 2.6rem); }
+  .hero { 
+    padding: 2.25rem 1rem 6rem; 
+    min-height: 90vh;
+  }
+  
+  .title { 
+    font-size: clamp(2rem, 8vw, 2.6rem);
+    margin-bottom: 2rem;
+  }
+  
   .subtitle { font-size: 1rem; }
   
+  .bottomChat {
+    padding: 0.75rem;
+  }
+  
+  .bottomChatForm {
+    border-radius: 25px;
+    padding: 6px;
+  }
+  
   .bottomChatInput {
-    font-size: 14px;
+    font-size: 16px;
     padding: 10px 16px;
   }
   
   .bottomChatButton {
-    width: 40px;
-    height: 40px;
+    width: 42px;
+    height: 42px;
+  }
+  
+  .travelTypeSection {
+    padding: 3rem 1rem;
   }
   
   .travelTypeTitle,
   .featuresTitle {
-    font-size: 1.25rem;
+    font-size: 1.5rem;
+    margin-bottom: 2rem;
+  }
+  
+  .travelTypes {
+    gap: 0.75rem;
+    justify-content: center;
+  }
+  
+  .travelType {
+    min-width: 80px;
+    padding: 1rem 0.75rem;
+  }
+  
+  .featuresSection {
+    padding: 3rem 1rem;
+  }
+  
+  .featuresList {
+    gap: 1.5rem;
+    justify-content: center;
   }
   
   .featureTooltip {
@@ -853,6 +1313,71 @@
     left: 50%;
     transform: translate(-50%, -50%);
     max-width: 280px;
+    padding: 1.25rem;
+    font-size: 0.9rem;
+  }
+  
+  .howItWorks {
+    padding: 4rem 1rem;
+  }
+  
+  .steps {
+    gap: 1.5rem;
+    grid-template-columns: 1fr;
+  }
+  
+  .step {
+    padding: 2rem 1.5rem;
+  }
+  
+  .stepNumber {
+    width: 60px;
+    height: 60px;
+    font-size: 2.25rem;
+  }
+  
+  .examples {
+    padding: 4rem 1rem;
+  }
+  
+  .destinationGrid {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+  
+  .destination {
+    padding: 1.75rem 1.5rem;
+  }
+  
+  .exampleItineraries {
+    padding: 3rem 1rem;
+  }
+  
+  .itineraryGrid {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    margin-top: 2rem;
+  }
+  
+  .itineraryCard {
+    border-radius: 20px;
+  }
+  
+  .itineraryImage {
+    height: 160px;
+  }
+  
+  .imagePlaceholder {
+    font-size: 3rem;
+  }
+  
+  .itineraryContent {
+    padding: 1.25rem;
+  }
+  
+  .itineraryButton {
+    padding: 0.875rem 1rem;
+    font-size: 0.95rem;
   }
 }
 
@@ -970,13 +1495,13 @@
   margin: 0 auto;
   display: flex;
   align-items: center;
-  background: rgba(255, 255, 255, 0.9);
-  -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.8);
+  -webkit-backdrop-filter: blur(30px);
+  backdrop-filter: blur(30px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 50px;
   padding: 8px;
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 8px 32px rgba(15, 23, 42, 0.08), 0 1px 0 rgba(255, 255, 255, 0.5) inset;
 }
 
 .bottomChatInput {
@@ -1074,12 +1599,12 @@
   max-width: 600px;
   margin: 0 auto;
   padding: 3rem 2rem;
-  border-radius: 24px;
-  background: rgba(255, 255, 255, 0.8);
-  -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.7);
+  -webkit-backdrop-filter: blur(25px);
+  backdrop-filter: blur(25px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 12px 48px rgba(15, 23, 42, 0.06), 0 1px 0 rgba(255, 255, 255, 0.4) inset;
 }
 
 .newsletterCard h2 {
@@ -1129,19 +1654,23 @@
   padding: 12px 24px;
   border: none;
   border-radius: 50px;
-  background: linear-gradient(135deg, #22c55e, #0ea5e9);
+  background: rgba(15, 23, 42, 0.85);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
   color: white;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all 0.3s ease;
   white-space: nowrap;
   -webkit-user-select: none;
   user-select: none;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.2);
 }
 
 .newsletterButton:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 8px 20px rgba(34, 197, 94, 0.3);
+  transform: translateY(-2px);
+  background: rgba(15, 23, 42, 0.95);
+  box-shadow: 0 8px 25px rgba(15, 23, 42, 0.3);
 }
 
 .newsletterDisclaimer {
@@ -1187,9 +1716,9 @@
 .footerLogo .logoIcon {
   width: 2.5rem;
   height: 2.5rem;
-  background: linear-gradient(135deg, #22c55e, #0ea5e9);
+  background: rgba(15, 23, 42, 0.9);
   border-radius: 0.5rem;
-  color: white;
+  color: #ffffff;
   font-weight: 800;
   font-size: 1rem;
   display: grid;
@@ -1199,10 +1728,8 @@
 .footerLogo .logoText {
   font-weight: 800;
   font-size: 1.5rem;
-  background: linear-gradient(135deg, #22c55e, #0ea5e9);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  letter-spacing: -0.5px;
+  color: rgba(15, 23, 42, 0.9);
 }
 
 .footerDescription {
