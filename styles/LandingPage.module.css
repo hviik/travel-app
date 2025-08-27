@@ -689,12 +689,7 @@
   position: relative; overflow: hidden;
 }
 .step:hover { transform: translateY(-6px); box-shadow: 0 32px 64px rgba(34, 197, 94, .14); }
-.step::before{
-  content:''; position:absolute; left:0; right:0; top:0; height:3px;
-  background: linear-gradient(90deg, #22c55e, #0ea5e9);
-  transform: scaleX(0); transform-origin: left; transition: transform .35s ease;
-}
-.step:hover::before{ transform: scaleX(1); }
+
 
 .stepNumber {
   width: 68px; height: 68px; margin: 0 auto 1rem;
@@ -748,12 +743,7 @@
   background: rgba(255,255,255,.9);
 }
 
-.destination::before{
-  content:''; position:absolute; left:0; right:0; top:0; height:3px;
-  background: linear-gradient(90deg, #22c55e, #0ea5e9 60%, #14b8a6);
-  transform: scaleX(0); transform-origin: left; transition: transform .35s ease;
-}
-.destination:hover::before{ transform: scaleX(1); }
+
 
 .destinationImage { 
   margin-bottom: 1rem; 
@@ -793,10 +783,7 @@
   box-shadow: 0 36px 80px rgba(14,165,233,.18);
   position: relative; overflow: hidden;
 }
-.ctaCard::before{
-  content:''; position:absolute; left:0; right:0; top:0; height:4px;
-  background: linear-gradient(90deg, #22c55e, #0ea5e9 50%, #14b8a6);
-}
+
 
 .ctaCard h2 {
   font-size: clamp(1.8rem, 3vw, 2.4rem);

@@ -18,6 +18,7 @@ import {
   Instagram,
   Linkedin
 } from 'lucide-react';
+import ChatSystem from './ChatSystem';
 
 const placeholderTexts = [
   "I'd love to explore Sri Lanka with my family in November...",
@@ -46,7 +47,10 @@ export default function LandingPage() {
   const [hoveredFeature, setHoveredFeature] = useState<string | null>(null);
   const [showChat, setShowChat] = useState(false);
   const [chatMessages, setChatMessages] = useState<any[]>([]);
+  const [showChatSystem, setShowChatSystem] = useState(false);
+  const [pendingMessage, setPendingMessage] = useState('');
   const [chatMinimized, setChatMinimized] = useState(false);
+  const [hasActiveChat, setHasActiveChat] = useState(false);
   
   const router = useRouter();
   const { sendMessage } = useChatStore();
@@ -119,10 +123,8 @@ export default function LandingPage() {
         setSelectedTravelType(null);
       }
       
-      // Minimize chat when scrolled away from hero
-      if (scrollY > 600 && showChat && !chatMinimized) {
-        setChatMinimized(true);
-      }
+      // Auto-minimize old chat when scrolled away from hero
+      // Remove old chat minimization logic since we have new chat system
     };
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
@@ -131,15 +133,13 @@ export default function LandingPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (message.trim()) {
-      setShowChat(true);
-      setChatMessages(prev => [...prev, { role: 'user', content: message.trim() }]);
-      setTimeout(() => {
-        setChatMessages(prev => [...prev, { 
-          role: 'assistant', 
-          content: `I'd be happy to help you plan that! Let me create some personalized options for you. What's your budget range and preferred travel dates?` 
-        }]);
-      }, 1000);
+      setPendingMessage(message.trim());
       setMessage('');
+      if (chatMinimized) {
+        setChatMinimized(false);
+      }
+      setShowChatSystem(true);
+      setHasActiveChat(true);
     }
   };
 
@@ -303,7 +303,10 @@ export default function LandingPage() {
           <div className={styles.ctaCard}>
             <h2>Ready to Start Your Journey?</h2>
             <p>Join thousands of happy travelers who've discovered the joy of effortless trip planning</p>
-            <button className={styles.ctaButton} onClick={() => setShowChat(true)}>Start Planning Now</button>
+            <button className={styles.ctaButton} onClick={() => {
+              setShowChatSystem(true);
+              setHasActiveChat(true);
+            }}>Start Planning Now</button>
           </div>
         </div>
       </div>
@@ -395,46 +398,25 @@ export default function LandingPage() {
         </div>
       </footer>
 
-      {/* Chat Interface */}
-      {showChat && !chatMinimized && (
-        <div className={styles.chatOverlay}>
-          <div className={styles.chatContainer}>
-            <div className={styles.chatHeader}>
-              <h3>Chat with Tia</h3>
-              <button onClick={() => setShowChat(false)} className={styles.closeChat}>
-                <X size={20} />
-              </button>
-            </div>
-            <div className={styles.chatMessages}>
-              {chatMessages.map((msg, index) => (
-                <div key={index} className={`${styles.message} ${styles[msg.role]}`}>
-                  {msg.content}
-                </div>
-              ))}
-            </div>
-            <form onSubmit={handleSubmit} className={styles.chatInputForm}>
-              <input
-                type="text"
-                value={message}
-                onChange={(e) => setMessage(e.target.value)}
-                placeholder="Type your message..."
-                className={styles.chatInput}
-              />
-              <button type="submit" className={styles.chatSendButton}>
-                <Send size={20} />
-              </button>
-            </form>
-          </div>
-        </div>
-      )}
+      {/* Advanced Chat System */}
+      <ChatSystem 
+        isOpen={showChatSystem}
+        onClose={() => {
+          setShowChatSystem(false);
+          setPendingMessage('');
+        }}
+        initialMessage={pendingMessage}
+      />
 
-      {/* Chat Tab (minimized) */}
-      {showChat && chatMinimized && (
-        <div className={styles.chatTab} onClick={() => setChatMinimized(false)}>
-          <div className={styles.chatTabContent}>
-            <span>Chat with Tia</span>
-            <div className={styles.chatTabDot}></div>
-          </div>
+      {/* Floating Chat Widget */}
+      {hasActiveChat && !showChatSystem && (
+        <div className={styles.floatingChatWidget} onClick={() => {
+          setShowChatSystem(true);
+          setChatMinimized(false);
+        }}>
+          <div className={styles.widgetAvatar}>T</div>
+          <span className={styles.widgetText}>Chat with Tia</span>
+          <div className={styles.widgetDot}></div>
         </div>
       )}
 
