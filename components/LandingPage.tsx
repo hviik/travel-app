@@ -17,7 +17,8 @@ import {
   Facebook,
   Twitter,
   Instagram,
-  Linkedin
+  Linkedin,
+  MessageCircle
 } from 'lucide-react';
 import ChatSystem from './ChatSystem';
 
@@ -36,6 +37,11 @@ const destinations = [
   { name: 'Japan', subtitle: 'Tradition & Innovation', imageId: '1493976040374-85c8e12f0c0e' },
   { name: 'Thailand', subtitle: 'Beaches & Adventure', imageId: '1506665531195-3566af2b4dfa' }
 ];
+
+// Better image sources with fallbacks
+const getImageUrl = (imageId: string, width: number = 600, height: number = 400) => {
+  return `https://images.unsplash.com/photo-${imageId}?w=${width}&h=${height}&fit=crop&crop=center&q=80`;
+};
 
 const itineraryPreviews = {
   'paris': {
@@ -307,33 +313,35 @@ export default function LandingPage() {
         </div>
       </div>
 
-      {/* Features */}
-      <div className={styles.featuresSection}>
-        <div className={styles.sectionContent}>
-          <h3 className={styles.featuresTitle}>I'm here to help you with</h3>
-          <div className={styles.featuresList}>
-            {features.map((feature) => (
-              <div
-                key={feature.id}
-                className={styles.featureItem}
-                onMouseEnter={() => setHoveredFeature(feature.id)}
-                onMouseLeave={() => setHoveredFeature(null)}
-              >
-                <feature.icon className={styles.featureIcon} size={20} />
-                <span className={styles.featureTitle}>{feature.title}</span>
-                {hoveredFeature === feature.id && (
-                  <div className={styles.featureTooltip}>
-                    {feature.description}
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
+             {/* Features */}
+       <div className={styles.featuresSection}>
+         <div className={styles.sectionContent}>
+           <h3 className={styles.featuresTitle}>I'm here to help you with</h3>
+           <div className={styles.featuresList}>
+             {features.map((feature) => (
+               <div
+                 key={feature.id}
+                 className={styles.featureItem}
+                 onMouseEnter={() => setHoveredFeature(feature.id)}
+                 onMouseLeave={() => setHoveredFeature(null)}
+               >
+                 <feature.icon className={styles.featureIcon} size={20} />
+                 <span className={styles.featureTitle}>{feature.title}</span>
+                 {hoveredFeature === feature.id && (
+                   <div className={styles.featureTooltip}>
+                     {feature.description}
+                   </div>
+                 )}
+               </div>
+             ))}
+           </div>
+         </div>
+       </div>
 
-      {/* How It Works */}
-      <div className={styles.howItWorks}>
+       
+
+             {/* How It Works */}
+       <div className={styles.howItWorks} data-section="how-it-works">
         <div className={styles.sectionContent}>
           <h2>How I'll help you plan the perfect trip</h2>
           <div className={styles.steps}>
@@ -365,18 +373,27 @@ export default function LandingPage() {
           <div className={styles.itineraryGrid}>
             {/* Couple Itinerary */}
             <div className={styles.itineraryCard}>
-              <div className={styles.itineraryImage}>
-                <img 
-                  src="https://images.unsplash.com/photo-1502602898536-47ad22581b52?w=400&h=300&fit=crop&crop=center"
-                  alt="Romantic Paris Getaway"
-                  className={styles.itineraryImg}
-                  loading="lazy"
-                />
-                <div className={styles.itineraryTag}>
-                  <Heart size={14} />
-                  <span>Couple</span>
-                </div>
+                          <div className={styles.itineraryImage}>
+              <img 
+                src="https://images.unsplash.com/photo-1502602898536-47ad22581b52?w=600&h=400&fit=crop&crop=center&q=80"
+                alt="Romantic Paris Getaway"
+                className={styles.itineraryImg}
+                loading="lazy"
+                onError={(e) => {
+                  const target = e.target as HTMLImageElement;
+                  target.style.display = 'none';
+                  target.nextElementSibling?.classList.add(styles.imageFallback);
+                }}
+              />
+              <div className={styles.imageFallback}>
+                <div className={styles.fallbackIcon}>🗼</div>
+                <div className={styles.fallbackText}>Paris</div>
               </div>
+              <div className={styles.itineraryTag}>
+                <Heart size={14} />
+                <span>Couple</span>
+              </div>
+            </div>
               <div className={styles.itineraryContent}>
                 <h3>Romantic Paris Getaway</h3>
                 <p>5 days of romance, culture, and culinary delights in the City of Love</p>
@@ -406,18 +423,27 @@ export default function LandingPage() {
 
             {/* Family Itinerary */}
             <div className={styles.itineraryCard}>
-              <div className={styles.itineraryImage}>
-                <img 
-                  src="https://images.unsplash.com/photo-1566073771259-6a8506099945?w=400&h=300&fit=crop&crop=center"
-                  alt="Magical Orlando Adventure"
-                  className={styles.itineraryImg}
-                  loading="lazy"
-                />
-                <div className={styles.itineraryTag}>
-                  <Users size={14} />
-                  <span>Family</span>
-                </div>
+                          <div className={styles.itineraryImage}>
+              <img 
+                src="https://images.unsplash.com/photo-1566073771259-6a8506099945?w=600&h=400&fit=crop&crop=center&q=80"
+                alt="Magical Orlando Adventure"
+                className={styles.itineraryImg}
+                loading="lazy"
+                onError={(e) => {
+                  const target = e.target as HTMLImageElement;
+                  target.style.display = 'none';
+                  target.nextElementSibling?.classList.add(styles.imageFallback);
+                }}
+              />
+              <div className={styles.imageFallback}>
+                <div className={styles.fallbackIcon}>🎢</div>
+                <div className={styles.fallbackText}>Orlando</div>
               </div>
+              <div className={styles.itineraryTag}>
+                <Users size={14} />
+                <span>Family</span>
+              </div>
+            </div>
               <div className={styles.itineraryContent}>
                 <h3>Magical Orlando Adventure</h3>
                 <p>7 days of family fun with theme parks, attractions, and memorable experiences</p>
@@ -448,11 +474,20 @@ export default function LandingPage() {
             <div className={styles.itineraryCard}>
               <div className={styles.itineraryImage}>
                 <img 
-                  src="https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=400&h=300&fit=crop&crop=center"
+                  src="https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=600&h=400&fit=crop&crop=center&q=80"
                   alt="Japan Discovery Journey"
                   className={styles.itineraryImg}
                   loading="lazy"
+                  onError={(e) => {
+                    const target = e.target as HTMLImageElement;
+                    target.style.display = 'none';
+                    target.nextElementSibling?.classList.add(styles.imageFallback);
+                  }}
                 />
+                <div className={styles.imageFallback}>
+                  <div className={styles.fallbackIcon}>🗾</div>
+                  <div className={styles.fallbackText}>Japan</div>
+                </div>
                 <div className={styles.itineraryTag}>
                   <Backpack size={14} />
                   <span>Solo</span>
@@ -488,11 +523,20 @@ export default function LandingPage() {
             <div className={styles.itineraryCard}>
               <div className={styles.itineraryImage}>
                 <img 
-                  src="https://images.unsplash.com/photo-1537953773345-d172ccf13cf1?w=400&h=300&fit=crop&crop=center"
+                  src="https://images.unsplash.com/photo-1537953773345-d172ccf13cf1?w=600&h=400&fit=crop&crop=center&q=80"
                   alt="Bali Beach & Adventure"
                   className={styles.itineraryImg}
                   loading="lazy"
+                  onError={(e) => {
+                    const target = e.target as HTMLImageElement;
+                    target.style.display = 'none';
+                    target.nextElementSibling?.classList.add(styles.imageFallback);
+                  }}
                 />
+                <div className={styles.imageFallback}>
+                  <div className={styles.fallbackIcon}>🏝️</div>
+                  <div className={styles.fallbackText}>Bali</div>
+                </div>
                 <div className={styles.itineraryTag}>
                   <Users size={14} />
                   <span>Friends</span>
@@ -539,13 +583,22 @@ export default function LandingPage() {
                 className={styles.destination}
                 onClick={() => handleDestinationClick(destination)}
               >
-                <div className={styles.destinationImage}>
-                  <img 
-                    src={`https://images.unsplash.com/photo-${destination.imageId}?w=400&h=300&fit=crop&crop=center`}
+                                <div className={styles.destinationImage}>
+                  <img
+                    src={getImageUrl(destination.imageId, 600, 400)}
                     alt={destination.name}
                     className={styles.destinationImg}
                     loading="lazy"
+                    onError={(e) => {
+                      const target = e.target as HTMLImageElement;
+                      target.style.display = 'none';
+                      target.nextElementSibling?.classList.add(styles.imageFallback);
+                    }}
                   />
+                  <div className={styles.imageFallback}>
+                    <div className={styles.fallbackIcon}>🌍</div>
+                    <div className={styles.fallbackText}>{destination.name}</div>
+                  </div>
                 </div>
                 <h3>{destination.name}</h3>
                 <p>{destination.subtitle}</p>
@@ -569,33 +622,55 @@ export default function LandingPage() {
         </div>
       </div>
 
-      {/* Newsletter */}
-      <div className={styles.newsletterSection}>
-        <div className={styles.sectionContent}>
-          <div className={styles.newsletterCard}>
-            <h2>Stay Updated</h2>
-            <p>Get the latest travel tips, destination guides, and exclusive offers delivered to your inbox</p>
-            <form onSubmit={handleNewsletterSubmit} className={styles.newsletterForm}>
-              <div className={styles.newsletterInputWrapper}>
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Enter your email address"
-                  className={styles.newsletterInput}
-                  required
-                />
-                <button type="submit" className={styles.newsletterButton}>
-                  Subscribe
-                </button>
-              </div>
-            </form>
-            <p className={styles.newsletterDisclaimer}>
-              No spam, unsubscribe at any time. We respect your privacy.
-            </p>
-          </div>
-        </div>
-      </div>
+             {/* Discord Community */}
+       <div className={styles.discordSection}>
+         <div className={styles.sectionContent}>
+           <div className={styles.discordCard}>
+             <div className={styles.discordIcon}>
+               <MessageCircle size={32} />
+             </div>
+             <h3>Join a Community of Travelers</h3>
+             <p>Connect with fellow adventurers, share travel stories, and get insider tips from our global community</p>
+             <button 
+               className={styles.discordButton}
+               onClick={() => window.open('https://discord.gg/travelai', '_blank')}
+             >
+               <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                 <path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0786-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0786.0105c.1202.099.246.1981.3718.2914a.077.077 0 01-.0066.1277c-.598.3428-1.2194.6447-1.8722.8923a.0766.0766 0 00-.0417.1057c.3604.698.7719 1.3628 1.225 1.9942a.076.076 0 00.0842.0276c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0562c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419-.019 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1568 2.4189Z"/>
+               </svg>
+               Join Discord Server
+             </button>
+           </div>
+         </div>
+       </div>
+
+       {/* Newsletter */}
+       <div className={styles.newsletterSection}>
+         <div className={styles.sectionContent}>
+           <div className={styles.newsletterCard}>
+             <h2>Stay Updated</h2>
+             <p>Get the latest travel tips, destination guides, and exclusive offers delivered to your inbox</p>
+             <form onSubmit={handleNewsletterSubmit} className={styles.newsletterForm}>
+               <div className={styles.newsletterInputWrapper}>
+                 <input
+                   type="email"
+                   value={email}
+                   onChange={(e) => setEmail(e.target.value)}
+                   placeholder="Enter your email address"
+                   className={styles.newsletterInput}
+                   required
+                 />
+                 <button type="submit" className={styles.newsletterButton}>
+                   Subscribe
+                 </button>
+               </div>
+             </form>
+             <p className={styles.newsletterDisclaimer}>
+               No spam, unsubscribe at any time. We respect your privacy.
+             </p>
+           </div>
+         </div>
+       </div>
 
       {/* Footer */}
       <footer className={styles.footer}>
@@ -610,12 +685,22 @@ export default function LandingPage() {
                 AI-powered travel planning that creates personalized itineraries through natural conversation. 
                 Plan your perfect trip in minutes, not hours.
               </p>
-              <div className={styles.socialLinks}>
-                <a href="#" className={styles.socialLink}><Facebook size={18} /></a>
-                <a href="#" className={styles.socialLink}><Twitter size={18} /></a>
-                <a href="#" className={styles.socialLink}><Instagram size={18} /></a>
-                <a href="#" className={styles.socialLink}><Linkedin size={18} /></a>
-              </div>
+                             <div className={styles.socialLinks}>
+                 <a href="#" className={styles.socialLink}><Facebook size={18} /></a>
+                 <a href="#" className={styles.socialLink}><Twitter size={18} /></a>
+                 <a href="#" className={styles.socialLink}><Instagram size={18} /></a>
+                 <a href="#" className={styles.socialLink}><Linkedin size={18} /></a>
+                 <a 
+                   href="https://discord.gg/travelai" 
+                   target="_blank" 
+                   rel="noopener noreferrer" 
+                   className={styles.socialLink}
+                 >
+                   <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                     <path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0786-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0786.0105c.1202.099.246.1981.3718.2914a.077.077 0 01-.0066.1277c-.598.3428-1.2194.6447-1.8722.8923a.0766.0766 0 00-.0417.1057c.3604.698.7719 1.3628 1.225 1.9942a.076.076 0 00.0842.0276c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0562c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419-.019 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1568 2.4189Z"/>
+                   </svg>
+                 </a>
+               </div>
             </div>
             
             <div className={styles.footerColumn}>
@@ -680,22 +765,89 @@ export default function LandingPage() {
         </div>
       )}
 
-      {/* Bottom Chat Box */}
-      <div className={styles.bottomChat}>
-        <form onSubmit={handleSubmit} className={styles.bottomChatForm}>
-          <input
-            type="text"
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-            onKeyPress={handleKeyPress}
-            placeholder={displayText}
-            className={styles.bottomChatInput}
-          />
-          <button type="submit" className={styles.bottomChatButton}>
-            <Send size={20} />
-          </button>
-        </form>
-      </div>
+             {/* Bottom Chat Box */}
+       <div className={styles.bottomChat}>
+         <form onSubmit={handleSubmit} className={styles.bottomChatForm}>
+           <input
+             type="text"
+             value={message}
+             onChange={(e) => setMessage(e.target.value)}
+             onKeyPress={handleKeyPress}
+             placeholder={displayText}
+             className={styles.bottomChatInput}
+           />
+           <button type="submit" className={styles.bottomChatButton}>
+             <Send size={20} />
+           </button>
+         </form>
+         
+         {/* Suggested Actions */}
+         <div className={styles.suggestedActions}>
+           <button 
+             className={styles.actionButton}
+             onClick={() => {
+               setMessage("Create a new trip");
+               handleSubmit(new Event('submit') as any);
+             }}
+           >
+             <div className={styles.actionIcon}>🌍</div>
+             <span>Create a new trip</span>
+           </button>
+           
+           <button 
+             className={styles.actionButton}
+             onClick={() => {
+               setMessage("Inspire me where to go");
+               handleSubmit(new Event('submit') as any);
+             }}
+           >
+             <div className={styles.actionIcon}>🗺️</div>
+             <span>Inspire me where to go</span>
+           </button>
+           
+           <button 
+             className={styles.actionButton}
+             onClick={() => {
+               setMessage("Weekend getaways");
+               handleSubmit(new Event('submit') as any);
+             }}
+           >
+             <div className={styles.actionIcon}>👥</div>
+             <span>Weekend getaways</span>
+           </button>
+           
+           <button 
+             className={styles.actionButton}
+             onClick={() => {
+               setMessage("Beautiful hotel in Dubai");
+               handleSubmit(new Event('submit') as any);
+             }}
+           >
+             <div className={styles.actionIcon}>📋</div>
+             <span>Beautiful hotel in Dubai</span>
+           </button>
+         </div>
+         
+         {/* Help Link */}
+         <div className={styles.helpLink}>
+           <span>Not sure where to start? </span>
+           <button 
+             className={styles.helpButton}
+             onClick={() => {
+               // Scroll to How It Works section
+               const howItWorksSection = document.querySelector('[data-section="how-it-works"]');
+               if (howItWorksSection) {
+                 howItWorksSection.scrollIntoView({ 
+                   behavior: 'smooth',
+                   block: 'start'
+                 });
+               }
+             }}
+           >
+             <strong>See how it works</strong> ↓
+           </button>
+         </div>
+       </div>
 
       {/* Itinerary Preview Modal */}
       {hoveredItinerary && (

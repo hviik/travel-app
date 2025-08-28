@@ -118,10 +118,16 @@ body {
   background: var(--background-light);
 }
 
-/* (Optional) accessible focus ring for non-Module elements */
+/* Remove default browser focus outlines */
+*:focus {
+  outline: none !important;
+}
+
+/* Custom accessible focus ring for non-Module elements */
 :focus-visible {
-  outline: 2px solid var(--primary-blue);
-  outline-offset: 2px;
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(93, 211, 158, 0.3);
+  border-radius: 4px;
 }
 
 /* (Optional) motion preferences */
