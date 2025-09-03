@@ -5,10 +5,10 @@ export default function Chat() {
   return (
     <>
       <Head>
-        <title>Chat - Tia AI</title>
+        <title>Chat - blubeez</title>
         <meta name="description" content="Plan your perfect trip with AI assistance" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <link rel="icon" href="/favicon.ico" />
+        <link rel="icon" href="/favicon.png" />
       </Head>
       <div style={{ 
         minHeight: '100vh', 

@@ -66,10 +66,10 @@
   justify-content: space-between;
   align-items: center;
   padding: 1rem 2rem;
-  background: rgba(255, 255, 255, 0.7);
-  -webkit-backdrop-filter: blur(30px);
-  backdrop-filter: blur(30px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.15);
+  -webkit-backdrop-filter: blur(40px);
+  backdrop-filter: blur(40px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
   border-radius: 50px;
   position: fixed;
   top: 1rem;
@@ -78,7 +78,7 @@
   max-width: 600px;
   width: calc(100% - 2rem);
   z-index: 100;
-  box-shadow: 0 8px 32px rgba(15, 23, 42, 0.08), 0 1px 0 rgba(255, 255, 255, 0.5) inset;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1), 0 8px 16px rgba(0, 0, 0, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.6);
   transition: all 0.3s ease;
 }
 
@@ -91,7 +91,7 @@
 .logoIcon {
   width: 2.5rem;
   height: 2.5rem;
-  background: rgba(15, 23, 42, 0.9);
+  background: transparent;
   border-radius: 0.5rem;
   color: #ffffff;
   font-weight: 800;
@@ -151,7 +151,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 6rem 1.5rem 2rem;
+  padding: 16rem 1.5rem 2rem;
   position: relative;
   z-index: 10;
   background: var(--bg-primary);
@@ -221,20 +221,27 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 0.5rem;
   padding: 1.25rem 1rem;
   border: none;
   border-radius: 20px;
-  background: var(--bg-glass);
-  -webkit-backdrop-filter: var(--glass-backdrop);
-  backdrop-filter: var(--glass-backdrop);
-  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.15);
+  -webkit-backdrop-filter: blur(40px);
+  backdrop-filter: blur(40px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
   cursor: pointer;
   transition: all 0.3s ease;
-  min-width: 100px;
+  width: 120px;
+  height: 100px;
+  min-width: 120px;
+  min-height: 100px;
+  max-width: 120px;
+  max-height: 100px;
   -webkit-user-select: none;
   user-select: none;
-  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04), 0 1px 0 rgba(255, 255, 255, 0.4) inset;
+  text-align: center;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1), 0 4px 16px rgba(0, 0, 0, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.6);
 }
 
 .travelType:hover {
@@ -270,6 +277,11 @@
   font-size: 0.875rem;
   font-weight: 600;
   color: #0f172a;
+  text-align: center;
+  line-height: 1.2;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 
 /* ====== FEATURES SECTION ====== */
@@ -309,6 +321,12 @@
   transition: all 0.2s ease;
   -webkit-user-select: none;
   user-select: none;
+  background: rgba(255, 255, 255, 0.15);
+  -webkit-backdrop-filter: blur(40px);
+  backdrop-filter: blur(40px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 16px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1), 0 4px 16px rgba(0, 0, 0, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.6);
 }
 
 .featureItem:hover {
@@ -390,12 +408,12 @@
   max-width: 600px;
   margin: 0 auto;
   padding: 3rem 2rem;
-  background: var(--bg-glass);
-  -webkit-backdrop-filter: var(--glass-backdrop);
-  backdrop-filter: var(--glass-backdrop);
-  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.15);
+  -webkit-backdrop-filter: blur(40px);
+  backdrop-filter: blur(40px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
   border-radius: 24px;
-  box-shadow: var(--glass-shadow);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1), 0 4px 16px rgba(0, 0, 0, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.6);
   transition: all 0.3s ease;
 }
 
@@ -586,7 +604,7 @@
 }
 
 .chatSendButton:hover {
-  background: rgba(15, 23, 42, 0.9);
+  background: transparent;
   transform: scale(1.05);
 }
 
@@ -764,11 +782,11 @@
   text-align: center;
   padding: 2.25rem 1.75rem;
   border-radius: 24px;
-  background: var(--bg-glass);
-  -webkit-backdrop-filter: var(--glass-backdrop);
-  backdrop-filter: var(--glass-backdrop);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-shadow);
+  background: rgba(255, 255, 255, 0.15);
+  -webkit-backdrop-filter: blur(40px);
+  backdrop-filter: blur(40px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1), 0 4px 16px rgba(0, 0, 0, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.6);
   transition: transform .3s ease, box-shadow .3s ease, background .3s ease;
   position: relative; overflow: hidden;
 }
@@ -786,11 +804,11 @@
   font-weight: 400;
   color: var(--ultra-violet);
   border-radius: 999px;
-  background: var(--bg-glass-strong);
-  -webkit-backdrop-filter: var(--glass-backdrop);
-  backdrop-filter: var(--glass-backdrop);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-shadow);
+  background: rgba(255, 255, 255, 0.2);
+  -webkit-backdrop-filter: blur(40px);
+  backdrop-filter: blur(40px);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1), 0 4px 16px rgba(0, 0, 0, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.8);
 }
 
 .step h3 { font-size: 1.35rem; font-weight: 800; color: var(--ultra-violet); margin-bottom: .5rem; }
@@ -1268,11 +1286,11 @@
   padding: 2rem 1.6rem;
   border-radius: 24px;
   cursor: pointer;
-  background: var(--bg-glass);
-  -webkit-backdrop-filter: var(--glass-backdrop);
-  backdrop-filter: var(--glass-backdrop);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-shadow);
+  background: rgba(255, 255, 255, 0.15);
+  -webkit-backdrop-filter: blur(40px);
+  backdrop-filter: blur(40px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1), 0 4px 16px rgba(0, 0, 0, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.6);
   transition: transform .3s ease, box-shadow .3s ease, background .3s ease;
   position: relative; overflow: hidden;
   -webkit-user-select: none;
@@ -1317,11 +1335,11 @@
   max-width: 860px; margin: 0 auto;
   padding: 3rem 2rem;
   border-radius: 32px;
-  background: rgba(255, 255, 255, 0.7);
-  -webkit-backdrop-filter: blur(30px);
-  backdrop-filter: blur(30px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  box-shadow: 0 16px 64px rgba(15, 23, 42, 0.08), 0 1px 0 rgba(255, 255, 255, 0.5) inset;
+  background: rgba(255, 255, 255, 0.15);
+  -webkit-backdrop-filter: blur(40px);
+  backdrop-filter: blur(40px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1), 0 4px 16px rgba(0, 0, 0, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.6);
   position: relative; overflow: hidden;
 }
 
@@ -1337,10 +1355,13 @@
   display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
   padding: 1rem 2rem;
   border-radius: 999px; border: 0; color: #fff; font-weight: 700;
-  background: rgba(15, 23, 42, 0.9);
+  background: rgba(15, 23, 42, 0.85);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
   cursor: pointer; transition: all .2s ease;
   -webkit-user-select: none;
   user-select: none;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.2);
 }
 .ctaButton:hover { 
   background: rgba(15, 23, 42, 1);
@@ -1370,7 +1391,7 @@
 
 @media (max-width: 520px) {
   .hero { 
-    padding: 2.25rem 1rem 6rem; 
+    padding: 14rem 1rem 6rem; 
     min-height: 90vh;
   }
   
@@ -1387,17 +1408,20 @@
   
   .bottomChatForm {
     border-radius: 25px;
-    padding: 6px;
+    padding: 10px;
   }
   
   .bottomChatInput {
     font-size: 16px;
-    padding: 10px 16px;
+    padding: 1rem 1.25rem;
   }
   
   .bottomChatButton {
-    width: 42px;
-    height: 42px;
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    min-height: 28px;
+    font-size: 0.7rem;
   }
   
   .travelTypeSection {
@@ -1416,8 +1440,15 @@
   }
   
   .travelType {
-    min-width: 80px;
+    width: 100px;
+    height: 90px;
+    min-width: 100px;
+    min-height: 90px;
+    max-width: 100px;
+    max-height: 90px;
     padding: 1rem 0.75rem;
+    font-size: 0.8rem;
+    text-align: center;
   }
   
   .featuresSection {
@@ -1604,12 +1635,9 @@
 
 /* ====== BOTTOM CHAT BOX ====== */
 .bottomChat {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  z-index: 1000;
+  position: relative;
   padding: 1rem;
+  margin-top: 6rem;
 }
 
 .bottomChatForm {
@@ -1617,13 +1645,13 @@
   margin: 0 auto;
   display: flex;
   align-items: center;
-  background: rgba(255, 255, 255, 0.8);
-  -webkit-backdrop-filter: blur(30px);
-  backdrop-filter: blur(30px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.15);
+  -webkit-backdrop-filter: blur(40px);
+  backdrop-filter: blur(40px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
   border-radius: 50px;
-  padding: 8px;
-  box-shadow: 0 8px 32px rgba(15, 23, 42, 0.08), 0 1px 0 rgba(255, 255, 255, 0.5) inset;
+  padding: 10px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1), 0 8px 16px rgba(0, 0, 0, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.6);
 }
 
 .bottomChatInput {
@@ -1642,8 +1670,8 @@
 }
 
 .bottomChatButton {
-  width: 44px;
-  height: 44px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   border: none;
   background: rgba(15, 23, 42, 0.8);
@@ -1654,10 +1682,11 @@
   cursor: pointer;
   transition: all 0.2s ease;
   box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
+  font-size: 0.8rem;
 }
 
 .bottomChatButton:hover {
-  background: rgba(15, 23, 42, 0.9);
+  background: transparent;
   transform: scale(1.05);
   box-shadow: 0 6px 16px rgba(15, 23, 42, 0.3);
 }
@@ -1678,14 +1707,16 @@
   align-items: center;
   gap: 0.5rem;
   padding: 0.75rem 1rem;
-  background: var(--bg-glass);
-  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.15);
+  -webkit-backdrop-filter: blur(40px);
+  backdrop-filter: blur(40px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
   border-radius: 16px;
   color: var(--text-secondary);
   font-size: 0.875rem;
   cursor: pointer;
   transition: all 0.3s ease;
-  backdrop-filter: var(--glass-backdrop);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1), 0 4px 16px rgba(0, 0, 0, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.6);
 }
 
 .actionButton:hover {
@@ -1749,7 +1780,7 @@
   
   .bottomChat {
     padding: 1rem;
-    border-radius: 20px 20px 0 0;
+    margin-top: 4rem;
   }
   
   .bottomChatForm {
@@ -1758,12 +1789,15 @@
   
   .bottomChatInput {
     font-size: 16px; /* Prevents zoom on iOS */
-    padding: 0.875rem 1rem;
+    padding: 1rem 1.25rem;
   }
   
   .bottomChatButton {
-    width: 40px;
-    height: 40px;
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+    min-height: 30px;
+    font-size: 0.8rem;
   }
   
   /* General Mobile Improvements */
@@ -1772,7 +1806,7 @@
   }
   
   .hero {
-    padding: 4rem 1rem 2rem;
+    padding: 15rem 1rem 2rem;
     min-height: 90vh;
   }
   
@@ -1807,9 +1841,15 @@
   }
   
   .travelType {
-    min-width: 80px;
-    padding: 1rem 0.75rem;
-    font-size: 0.9rem;
+    width: 110px;
+    height: 100px;
+    min-width: 110px;
+    min-height: 100px;
+    max-width: 110px;
+    max-height: 100px;
+    padding: 1.25rem 1rem;
+    font-size: 0.85rem;
+    text-align: center;
   }
   
   .featuresList {
@@ -1957,19 +1997,23 @@
   
   .bottomChat {
     padding: 0.75rem;
+    margin-top: 3rem;
   }
   
   .bottomChatInput {
-    padding: 0.75rem 0.875rem;
+    padding: 1rem 1.25rem;
   }
   
   .bottomChatButton {
-    width: 36px;
-    height: 36px;
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    min-height: 28px;
+    font-size: 0.7rem;
   }
   
   .hero {
-    padding: 3rem 0.75rem 1.5rem;
+    padding: 14rem 0.75rem 1.5rem;
     min-height: 85vh;
   }
   
@@ -2003,9 +2047,15 @@
   }
   
   .travelType {
-    min-width: 70px;
-    padding: 0.875rem 0.625rem;
-    font-size: 0.8rem;
+    width: 90px;
+    height: 85px;
+    min-width: 90px;
+    min-height: 85px;
+    max-width: 90px;
+    max-height: 85px;
+    padding: 1rem 0.75rem;
+    font-size: 0.75rem;
+    text-align: center;
   }
   
   .steps {
@@ -2107,11 +2157,11 @@
   margin: 0 auto;
   padding: 3rem 2rem;
   border-radius: 28px;
-  background: rgba(255, 255, 255, 0.7);
-  -webkit-backdrop-filter: blur(25px);
-  backdrop-filter: blur(25px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  box-shadow: 0 12px 48px rgba(15, 23, 42, 0.06), 0 1px 0 rgba(255, 255, 255, 0.4) inset;
+  background: rgba(255, 255, 255, 0.15);
+  -webkit-backdrop-filter: blur(40px);
+  backdrop-filter: blur(40px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1), 0 4px 16px rgba(0, 0, 0, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.6);
 }
 
 .newsletterCard h2 {
@@ -2223,7 +2273,7 @@
 .footerLogo .logoIcon {
   width: 2.5rem;
   height: 2.5rem;
-  background: rgba(15, 23, 42, 0.9);
+  background: transparent;
   border-radius: 0.5rem;
   color: #ffffff;
   font-weight: 800;
@@ -2368,8 +2418,15 @@
   }
   
   .travelType {
-    min-width: 80px;
+    width: 100px;
+    height: 90px;
+    min-width: 100px;
+    min-height: 90px;
+    max-width: 100px;
+    max-height: 90px;
     padding: 1rem 0.75rem;
+    font-size: 0.8rem;
+    text-align: center;
   }
   
   .featuresList {
@@ -2421,7 +2478,7 @@
   }
   
   .hero {
-    padding: 4rem 1rem 2rem;
+    padding: 14rem 1rem 2rem;
     min-height: 80vh;
   }
   
@@ -2436,20 +2493,20 @@
   }
   
   .bottomChat {
-    bottom: 1rem;
-    left: 1rem;
-    right: 1rem;
-    border-radius: 20px;
+    padding: 1rem;
   }
   
   .bottomChatInput {
     font-size: 0.95rem;
-    padding: 0.875rem 1rem;
+    padding: 1rem 1.25rem;
   }
   
   .bottomChatButton {
-    width: 44px;
-    height: 44px;
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+    min-height: 30px;
+    font-size: 0.8rem;
   }
   
   .travelTypeSection {

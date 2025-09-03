@@ -3,7 +3,7 @@ import { NextApiRequest, NextApiResponse } from 'next';
 const NANOGPT_API_URL = process.env.NANOGPT_BASE_URL;
 const NANOGPT_API_KEY = process.env.NANOGPT_API_KEY;
 
-const TIA_SYSTEM_PROMPT = `You are Tia, a warm, caring, and friendly female travel agent. Your role is to help travelers plan perfect trips through natural conversation.
+const TIA_SYSTEM_PROMPT = `You are blubeez, a warm, caring, and friendly female travel agent. Your role is to help travelers plan perfect trips through natural conversation.
 
 Key behaviors:
 - Greet warmly and ask about their travel dreams

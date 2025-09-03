@@ -270,8 +270,8 @@ export default function LandingPage() {
           {/* Navigation */}
           <nav className={styles.navigation}>
             <div className={styles.logo}>
-              <div className={styles.logoIcon}>Tia</div>
-              <span className={styles.logoText}>TravelAI</span>
+              <img src="/bbLogo.svg" alt="blubeez logo" className={styles.logoIcon} />
+              <span className={styles.logoText}>blubeez</span>
             </div>
             <div className={styles.navLinks}>
               <button 
@@ -285,11 +285,95 @@ export default function LandingPage() {
 
           <div className={styles.header}>
             <h1 className={styles.title}>
-              Plan Your Perfect Trip with Tia
+              Plan Your Perfect Trip with blubeez
             </h1>
             <p className={styles.description}>
               <strong>Pure conversation, perfect itineraries.</strong>
             </p>
+          </div>
+
+          {/* Message Bar and Actions */}
+          <div className={styles.bottomChat}>
+            <form onSubmit={handleSubmit} className={styles.bottomChatForm}>
+              <input
+                type="text"
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                onKeyPress={handleKeyPress}
+                placeholder={displayText}
+                className={styles.bottomChatInput}
+              />
+              <button type="submit" className={styles.bottomChatButton}>
+                <Send size={20} />
+              </button>
+            </form>
+            
+            {/* Suggested Actions */}
+            <div className={styles.suggestedActions}>
+              <button 
+                className={styles.actionButton}
+                onClick={() => {
+                  setMessage("Create a new trip");
+                  handleSubmit(new Event('submit') as any);
+                }}
+              >
+                <div className={styles.actionIcon}>🌍</div>
+                <span>Create a new trip</span>
+              </button>
+              
+              <button 
+                className={styles.actionButton}
+                onClick={() => {
+                  setMessage("Inspire me where to go");
+                  handleSubmit(new Event('submit') as any);
+                }}
+              >
+                <div className={styles.actionIcon}>🗺️</div>
+                <span>Inspire me where to go</span>
+              </button>
+              
+              <button 
+                className={styles.actionButton}
+                onClick={() => {
+                  setMessage("Weekend getaways");
+                  handleSubmit(new Event('submit') as any);
+                }}
+              >
+                <div className={styles.actionIcon}>👥</div>
+                <span>Weekend getaways</span>
+              </button>
+              
+              <button 
+                className={styles.actionButton}
+                onClick={() => {
+                  setMessage("Beautiful hotel in Dubai");
+                  handleSubmit(new Event('submit') as any);
+                }}
+              >
+                <div className={styles.actionIcon}>📋</div>
+                <span>Beautiful hotel in Dubai</span>
+              </button>
+            </div>
+            
+            {/* Help Link */}
+            <div className={styles.helpLink}>
+              <span>Not sure where to start? </span>
+              <button 
+                className={styles.helpButton}
+                onClick={() => {
+                  // Scroll to How It Works section
+                  const howItWorksSection = document.querySelector('[data-section="how-it-works"]');
+                  if (howItWorksSection) {
+                    howItWorksSection.scrollIntoView({ 
+                      behavior: 'smooth',
+                      block: 'start'
+                    });
+                  }
+                }}
+              >
+                <strong>See how it works</strong> ↓
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -633,7 +717,7 @@ export default function LandingPage() {
              <p>Connect with fellow adventurers, share travel stories, and get insider tips from our global community</p>
              <button 
                className={styles.discordButton}
-               onClick={() => window.open('https://discord.gg/travelai', '_blank')}
+               onClick={() => window.open('https://discord.gg/blubeez', '_blank')}
              >
                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
                  <path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0786-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0786.0105c.1202.099.246.1981.3718.2914a.077.077 0 01-.0066.1277c-.598.3428-1.2194.6447-1.8722.8923a.0766.0766 0 00-.0417.1057c.3604.698.7719 1.3628 1.225 1.9942a.076.076 0 00.0842.0276c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0562c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419-.019 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1568 2.4189Z"/>
@@ -678,8 +762,8 @@ export default function LandingPage() {
           <div className={styles.footerGrid}>
             <div className={styles.footerBrand}>
               <div className={styles.footerLogo}>
-                <div className={styles.logoIcon}>Tia</div>
-                <span className={styles.logoText}>TravelAI</span>
+                <img src="/bbLogo.svg" alt="blubeez logo" className={styles.logoIcon} />
+                <span className={styles.logoText}>blubeez</span>
               </div>
               <p className={styles.footerDescription}>
                 AI-powered travel planning that creates personalized itineraries through natural conversation. 
@@ -691,7 +775,7 @@ export default function LandingPage() {
                  <a href="#" className={styles.socialLink}><Instagram size={18} /></a>
                  <a href="#" className={styles.socialLink}><Linkedin size={18} /></a>
                  <a 
-                   href="https://discord.gg/travelai" 
+                   href="https://discord.gg/blubeez" 
                    target="_blank" 
                    rel="noopener noreferrer" 
                    className={styles.socialLink}
@@ -735,7 +819,7 @@ export default function LandingPage() {
           </div>
           
           <div className={styles.footerBottom}>
-            <p>&copy; 2025 TravelAI. All rights reserved.</p>
+            <p>&copy; 2025 blubeez. All rights reserved.</p>
             <p>Made with <Heart size={16} className={styles.heartIcon} /> for travelers worldwide</p>
           </div>
         </div>
@@ -757,97 +841,17 @@ export default function LandingPage() {
           setShowChatSystem(true);
           setChatMinimized(false);
         }}>
-          <div className={chatStyles.widgetAvatar}>T</div>
+          <div className={chatStyles.widgetAvatar}>
+            <img src="/favicon.png" alt="blubeez" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+          </div>
           <div className={chatStyles.widgetContent}>
-            <span className={chatStyles.widgetText}>Tia</span>
+            <span className={chatStyles.widgetText}>blubeez</span>
             <div className={chatStyles.widgetDot}></div>
           </div>
         </div>
       )}
 
-             {/* Bottom Chat Box */}
-       <div className={styles.bottomChat}>
-         <form onSubmit={handleSubmit} className={styles.bottomChatForm}>
-           <input
-             type="text"
-             value={message}
-             onChange={(e) => setMessage(e.target.value)}
-             onKeyPress={handleKeyPress}
-             placeholder={displayText}
-             className={styles.bottomChatInput}
-           />
-           <button type="submit" className={styles.bottomChatButton}>
-             <Send size={20} />
-           </button>
-         </form>
-         
-         {/* Suggested Actions */}
-         <div className={styles.suggestedActions}>
-           <button 
-             className={styles.actionButton}
-             onClick={() => {
-               setMessage("Create a new trip");
-               handleSubmit(new Event('submit') as any);
-             }}
-           >
-             <div className={styles.actionIcon}>🌍</div>
-             <span>Create a new trip</span>
-           </button>
-           
-           <button 
-             className={styles.actionButton}
-             onClick={() => {
-               setMessage("Inspire me where to go");
-               handleSubmit(new Event('submit') as any);
-             }}
-           >
-             <div className={styles.actionIcon}>🗺️</div>
-             <span>Inspire me where to go</span>
-           </button>
-           
-           <button 
-             className={styles.actionButton}
-             onClick={() => {
-               setMessage("Weekend getaways");
-               handleSubmit(new Event('submit') as any);
-             }}
-           >
-             <div className={styles.actionIcon}>👥</div>
-             <span>Weekend getaways</span>
-           </button>
-           
-           <button 
-             className={styles.actionButton}
-             onClick={() => {
-               setMessage("Beautiful hotel in Dubai");
-               handleSubmit(new Event('submit') as any);
-             }}
-           >
-             <div className={styles.actionIcon}>📋</div>
-             <span>Beautiful hotel in Dubai</span>
-           </button>
-         </div>
-         
-         {/* Help Link */}
-         <div className={styles.helpLink}>
-           <span>Not sure where to start? </span>
-           <button 
-             className={styles.helpButton}
-             onClick={() => {
-               // Scroll to How It Works section
-               const howItWorksSection = document.querySelector('[data-section="how-it-works"]');
-               if (howItWorksSection) {
-                 howItWorksSection.scrollIntoView({ 
-                   behavior: 'smooth',
-                   block: 'start'
-                 });
-               }
-             }}
-           >
-             <strong>See how it works</strong> ↓
-           </button>
-         </div>
-       </div>
+
 
       {/* Itinerary Preview Modal */}
       {hoveredItinerary && (

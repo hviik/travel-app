@@ -1,0 +1,5 @@
+[33m256fb75[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m)[m Bunch, of changes in design
+[33mbe93af5[m Merge branch 'main' of https://github.com/hviik/travel-app
+[33m2a821ea[m Refined the chat feature.
+[33m28e4d20[m Update LandingPage.tsx
+[33m1913ecd[m Update gitignore and remove documentation files from tracking

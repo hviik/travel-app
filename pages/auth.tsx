@@ -65,8 +65,8 @@ export default function Auth() {
               <ArrowLeft size={20} />
             </button>
             <div className={styles.logo}>
-              <div className={styles.logoIcon}>Tia</div>
-              <span className={styles.logoText}>TravelAI</span>
+              <img src="/bbLogo.svg" alt="blubeez logo" className={styles.logoIcon} />
+              <span className={styles.logoText}>blubeez</span>
             </div>
           </div>
 

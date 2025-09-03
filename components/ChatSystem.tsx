@@ -47,12 +47,12 @@ export default function ChatSystem({ isOpen, onClose, initialMessage }: ChatSyst
       } catch (error) {
         console.error('Failed to load chat history:', error);
         setMessages([
-          { role: 'assistant', content: 'Hi! I\'m Tia, your personal travel agent. I\'d love to help you plan the perfect trip. Tell me about your travel dreams!' }
+          { role: 'assistant', content: 'Hi! I\'m blubeez, your personal travel agent. I\'d love to help you plan the perfect trip. Tell me about your travel dreams!' }
         ]);
       }
     } else {
       setMessages([
-        { role: 'assistant', content: 'Hi! I\'m Tia, your personal travel agent. I\'d love to help you plan the perfect trip. Tell me about your travel dreams!' }
+        { role: 'assistant', content: 'Hi! I\'m blubeez, your personal travel agent. I\'d love to help you plan the perfect trip. Tell me about your travel dreams!' }
       ]);
     }
   }, []);
@@ -162,9 +162,11 @@ export default function ChatSystem({ isOpen, onClose, initialMessage }: ChatSyst
       <div className={styles.chatContainer}>
         <div className={styles.chatHeader}>
           <div className={styles.headerInfo}>
-            <div className={styles.tiaAvatar}>T</div>
+            <div className={styles.tiaAvatar}>
+              <img src="/favicon.png" alt="blubeez" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+            </div>
             <div>
-              <h3>Chat with Tia</h3>
+              <h3>Chat with blubeez</h3>
               <span className={styles.status}>Your Travel Agent</span>
             </div>
           </div>
@@ -188,13 +190,17 @@ export default function ChatSystem({ isOpen, onClose, initialMessage }: ChatSyst
           <div className={styles.messagesContainer}>
             {messages.map((msg, index) => (
               <div key={index} className={`${styles.message} ${styles[msg.role]}`}>
-                {msg.role === 'assistant' && <div className={styles.messageAvatar}>T</div>}
+                {msg.role === 'assistant' && <div className={styles.messageAvatar}>
+                  <img src="/favicon.png" alt="blubeez" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+                </div>}
                 <div className={styles.messageContent}>{msg.content}</div>
               </div>
             ))}
             {isLoading && (
               <div className={`${styles.message} ${styles.assistant}`}>
-                <div className={styles.messageAvatar}>T</div>
+                <div className={styles.messageAvatar}>
+                  <img src="/favicon.png" alt="blubeez" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+                </div>
                 <div className={styles.typingIndicator}>
                   <span></span><span></span><span></span>
                 </div>

@@ -70,7 +70,7 @@
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: rgba(15, 23, 42, 0.9);
+  background: transparent;
   color: white;
   display: flex;
   align-items: center;
@@ -186,7 +186,7 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: rgba(15, 23, 42, 0.9);
+  background: transparent;
   color: white;
   display: flex;
   align-items: center;
@@ -207,7 +207,7 @@
 }
 
 .message.user .messageContent {
-  background: rgba(15, 23, 42, 0.9);
+  background: transparent;
   color: white;
   border: none;
 }
@@ -280,7 +280,7 @@
   height: 48px;
   border-radius: 16px;
   border: none;
-  background: rgba(15, 23, 42, 0.9);
+  background: transparent;
   color: white;
   display: flex;
   align-items: center;
@@ -415,7 +415,7 @@
 }
 
 .dayNumber {
-  background: rgba(15, 23, 42, 0.9);
+  background: transparent;
   color: white;
   padding: 0.25rem 0.75rem;
   border-radius: 20px;
@@ -579,8 +579,8 @@
   
   .itineraryDeck {
     max-width: none;
-    height: 40vh;
-    max-height: 400px;
+    height: 35vh;
+    max-height: 300px;
   }
   
   .floatingChatWidget {
@@ -616,7 +616,7 @@
   }
   
   .itineraryDeck {
-    height: 50vh;
+    height: 40vh;
     border-radius: 16px;
     margin-top: 1rem;
   }
@@ -645,6 +645,8 @@
     justify-content: center;
     gap: 0;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+    display: flex;
+    align-items: center;
   }
   
   .floatingChatWidget:hover {
@@ -685,12 +687,12 @@
   }
   
   .chatContainer {
-    height: 80vh;
+    height: 75vh;
     border-radius: 12px;
   }
   
   .itineraryDeck {
-    height: 60vh;
+    height: 45vh;
     border-radius: 12px;
   }
   
@@ -704,6 +706,8 @@
     justify-content: center;
     gap: 0;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+    display: flex;
+    align-items: center;
   }
   
   .widgetAvatar {
@@ -761,7 +765,7 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: rgba(15, 23, 42, 0.9);
+  background: transparent;
   color: white;
   display: flex;
   align-items: center;
