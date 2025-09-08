@@ -207,7 +207,7 @@
 }
 
 .message.user .messageContent {
-  background: transparent;
+  background: linear-gradient(135deg, #22c55e, #0ea5e9);
   color: white;
   border: none;
 }
@@ -280,7 +280,7 @@
   height: 48px;
   border-radius: 16px;
   border: none;
-  background: transparent;
+  background: linear-gradient(135deg, #22c55e, #0ea5e9);
   color: white;
   display: flex;
   align-items: center;
