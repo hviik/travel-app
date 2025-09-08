@@ -1,6 +1,8 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { Mail, Lock, Eye, EyeOff, ArrowLeft } from 'lucide-react';
+import { signInWithEmailAndPassword, createUserWithEmailAndPassword, signInWithPopup, onAuthStateChanged } from 'firebase/auth';
+import { auth, googleProvider } from '../lib/firebaseServices';
 import styles from '../styles/Auth.module.css';
 
 export default function Auth() {
@@ -13,36 +15,71 @@ export default function Auth() {
     name: ''
   });
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState('');
   const router = useRouter();
+
+  useEffect(() => {
+    if (!auth) return;
+    
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      if (user) {
+        router.push('/');
+      }
+    });
+    
+    return () => unsubscribe();
+  }, [router]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
+    setError('');
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!auth) {
+      setError('Firebase not configured');
+      return;
+    }
+    
     setIsLoading(true);
+    setError('');
     
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1500));
+    try {
+      if (isLogin) {
+        await signInWithEmailAndPassword(auth, formData.email, formData.password);
+      } else {
+        if (formData.password !== formData.confirmPassword) {
+          setError('Passwords do not match');
+          setIsLoading(false);
+          return;
+        }
+        await createUserWithEmailAndPassword(auth, formData.email, formData.password);
+      }
+    } catch (error: any) {
+      setError(error.message || 'Authentication failed');
+    }
     
-    console.log(isLogin ? 'Login' : 'Sign Up', formData);
     setIsLoading(false);
-    
-    // Redirect to home page after successful auth
-    router.push('/');
   };
 
   const handleGoogleAuth = async () => {
+    if (!auth) {
+      setError('Firebase not configured');
+      return;
+    }
+    
     setIsLoading(true);
+    setError('');
     
-    // Simulate Google OAuth
-    await new Promise(resolve => setTimeout(resolve, 1000));
+    try {
+      await signInWithPopup(auth, googleProvider);
+    } catch (error: any) {
+      setError(error.message || 'Google authentication failed');
+    }
     
-    console.log('Google Auth');
     setIsLoading(false);
-    router.push('/');
   };
 
   return (
@@ -90,6 +127,12 @@ export default function Auth() {
             <div className={styles.divider}>
               <span>or</span>
             </div>
+
+            {error && (
+              <div className={styles.error}>
+                {error}
+              </div>
+            )}
 
             {/* Email Form */}
             <form onSubmit={handleSubmit} className={styles.form}>

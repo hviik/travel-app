@@ -225,7 +225,7 @@
 .bookButton {
   padding: 0.75rem 1.5rem;
   background: rgba(15, 23, 42, 0.9);
-  color: white;
+  color: var(--ultra-violet);
   border: none;
   border-radius: 12px;
   font-weight: 600;
@@ -344,7 +344,7 @@
 .selectButton.selected {
   background: #2563eb;
   border-color: #2563eb;
-  color: white;
+  color: var(--ultra-violet);
 }
 
 .bookNowButton {
@@ -352,7 +352,7 @@
   background: #2563eb;
   border: none;
   border-radius: 8px;
-  color: white;
+  color: var(--ultra-violet);
   font-weight: 600;
   font-size: 0.85rem;
   cursor: pointer;
@@ -443,7 +443,7 @@
 }
 
 .checkIcon {
-  color: white;
+  color: var(--ultra-violet);
 }
 
 .checklistInfo {

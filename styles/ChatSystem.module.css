@@ -71,7 +71,7 @@
   height: 44px;
   border-radius: 50%;
   background: transparent;
-  color: white;
+  color: var(--ultra-violet);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -187,7 +187,7 @@
   height: 32px;
   border-radius: 50%;
   background: transparent;
-  color: white;
+  color: var(--ultra-violet);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -208,7 +208,7 @@
 
 .message.user .messageContent {
   background: linear-gradient(135deg, #22c55e, #0ea5e9);
-  color: white;
+  color: var(--ultra-violet);
   border: none;
 }
 
@@ -281,7 +281,7 @@
   border-radius: 16px;
   border: none;
   background: linear-gradient(135deg, #22c55e, #0ea5e9);
-  color: white;
+  color: var(--ultra-violet);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -416,7 +416,7 @@
 
 .dayNumber {
   background: transparent;
-  color: white;
+  color: var(--ultra-violet);
   padding: 0.25rem 0.75rem;
   border-radius: 20px;
   font-size: 0.8rem;
@@ -766,7 +766,7 @@
   height: 32px;
   border-radius: 50%;
   background: transparent;
-  color: white;
+  color: var(--ultra-violet);
   display: flex;
   align-items: center;
   justify-content: center;

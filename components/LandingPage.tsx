@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { useChatStore } from '../store/chatStore';
+import { useAuth } from '../contexts/AuthContext';
 import styles from '../styles/LandingPage.module.css';
 import chatStyles from '../styles/ChatSystem.module.css';
 import { 
@@ -20,7 +21,8 @@ import {
   Linkedin,
   MessageCircle
 } from 'lucide-react';
-import ChatSystem from './ChatSystem';
+import SmartChatSystem from './SmartChatSystem';
+import UserMenu from './UserMenu';
 
 const placeholderTexts = [
   "I'd love to explore Sri Lanka with my family in November...",
@@ -101,6 +103,7 @@ export default function LandingPage() {
   const [hoveredItinerary, setHoveredItinerary] = useState<string | null>(null);
   
   const router = useRouter();
+  const { user } = useAuth();
   const { sendMessage } = useChatStore();
 
   const travelTypes = [
@@ -274,12 +277,16 @@ export default function LandingPage() {
               <span className={styles.logoText}>blubeez</span>
             </div>
             <div className={styles.navLinks}>
-              <button 
-                className={styles.signInBtn}
-                onClick={() => router.push('/auth')}
-              >
-                Sign In
-              </button>
+              {user ? (
+                <UserMenu />
+              ) : (
+                <button 
+                  className={styles.signInBtn}
+                  onClick={() => router.push('/auth')}
+                >
+                  Sign In
+                </button>
+              )}
             </div>
           </nav>
 
@@ -825,8 +832,8 @@ export default function LandingPage() {
         </div>
       </footer>
 
-      {/* Advanced Chat System */}
-      <ChatSystem 
+      {/* Smart Chat System */}
+      <SmartChatSystem 
         isOpen={showChatSystem}
         onClose={() => {
           setShowChatSystem(false);
