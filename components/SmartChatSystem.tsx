@@ -119,37 +119,7 @@ export default function SmartChatSystem({ isOpen, onClose, initialMessage }: Sma
         </div>
 
         <div className={styles.chatContent}>
-          {/* Extracted Info Display */}
-          {Object.keys(extractedInfo).length > 0 && (
-            <div className={styles.extractedInfo}>
-              <div className={styles.infoHeader}>
-                <Lightbulb size={16} />
-                <span>What I understand so far:</span>
-              </div>
-              <div className={styles.infoContent}>
-                {extractedInfo.destinations && extractedInfo.destinations.length > 0 && (
-                  <div className={styles.infoItem}>
-                    <MapPin size={14} />
-                    <span>Destinations: {extractedInfo.destinations.join(', ')}</span>
-                  </div>
-                )}
-                {extractedInfo.travelers && (
-                  <div className={styles.infoItem}>
-                    <Users size={14} />
-                    <span>
-                      {extractedInfo.travelers.adults} adults
-                      {extractedInfo.travelers.children && extractedInfo.travelers.children > 0 && `, ${extractedInfo.travelers.children} children`}
-                    </span>
-                  </div>
-                )}
-                {extractedInfo.budget?.amount && (
-                  <div className={styles.infoItem}>
-                    <span>Budget: {extractedInfo.budget.currency} {extractedInfo.budget.amount}</span>
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
+          {/* Extracted Info Display removed for cleaner UI */}
 
           <div className={styles.messagesContainer}>
             {messages.length === 0 && (
@@ -195,20 +165,7 @@ export default function SmartChatSystem({ isOpen, onClose, initialMessage }: Sma
             <div ref={messagesEndRef} />
           </div>
 
-          {/* Suggested Actions */}
-          {suggestedActions.length > 0 && !isLoading && (
-            <div className={styles.suggestedActions}>
-              {suggestedActions.slice(0, 3).map((action, index) => (
-                <button
-                  key={index}
-                  onClick={() => handleSuggestedAction(action)}
-                  className={styles.suggestionButton}
-                >
-                  {action}
-                </button>
-              ))}
-            </div>
-          )}
+          {/* Suggested Actions removed above input for a simpler look */}
 
           <div className={styles.inputContainer}>
             <textarea

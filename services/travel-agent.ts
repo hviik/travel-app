@@ -26,7 +26,7 @@ export class TravelAgentApp {
 
   async processMessage(
     message: string,
-    userId: string,
+    userId: string | undefined,
     sessionId?: string,
     conversationHistory: any[] = []
   ): Promise<any> {
@@ -64,7 +64,7 @@ export class TravelAgentApp {
       
       const { cleanReply, itinerary } = this.parseResponse(aiResponse);
       
-      if (Object.keys(extractedInfo).length > 0) {
+      if (userId && Object.keys(extractedInfo).length > 0) {
         await this.contextBuilder.updateUserPreferencesFromExtraction(userId, extractedInfo);
       }
       
@@ -73,7 +73,7 @@ export class TravelAgentApp {
         role: 'user',
         content: message,
         timestamp: new Date(),
-        extractedData: extractedInfo,
+        extractedData: extractedInfo ?? null,
         intent,
         confidence: this.calculateConfidence(extractedInfo, intent)
       };
@@ -82,7 +82,8 @@ export class TravelAgentApp {
         id: `msg_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
         role: 'assistant',
         content: cleanReply,
-        timestamp: new Date()
+        timestamp: new Date(),
+        extractedData: null
       };
       
       const session: any = {

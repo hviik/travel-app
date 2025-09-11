@@ -1,32 +1,122 @@
 import { db } from '../lib/firebaseServices';
+import { adminDb } from '../lib/firebaseAdmin';
 import { doc, getDoc, setDoc, updateDoc, collection, query, where, orderBy, limit as firestoreLimit, getDocs } from 'firebase/firestore';
 
 export class TravelContextBuilder {
-  private checkDbConnection(): boolean {
-    if (!db) {
-      console.warn('Firestore is not initialized. Please check your Firebase configuration.');
-      return false;
-    }
-    return true;
+  private getServerDb() {
+    return adminDb;
   }
 
-  async getUserProfile(userId: string): Promise<any> {
-    if (!this.checkDbConnection()) return null;
+  private getClientDb() {
+    return db;
+  }
+
+  private hasDb(): boolean {
+    return !!this.getServerDb() || !!this.getClientDb();
+  }
+
+  async getUserProfile(userId?: string): Promise<any> {
+    if (!userId) {
+      return this.getFallbackUserProfile('anonymous');
+    }
+    if (!this.hasDb()) {
+      console.warn('Firestore offline - using fallback user profile');
+      return this.getFallbackUserProfile(userId);
+    }
     
     try {
-      const userDoc = await getDoc(doc(db!, 'users', userId));
-      return userDoc.exists() ? userDoc.data() : null;
+      const server = this.getServerDb();
+      if (server) {
+        const snap = await server.collection('users').doc(userId).get();
+        return snap.exists ? snap.data() : this.getFallbackUserProfile(userId);
+      }
+      const client = this.getClientDb();
+      const userDoc = await getDoc(doc(client!, 'users', userId));
+      return userDoc.exists() ? userDoc.data() : this.getFallbackUserProfile(userId);
     } catch (error) {
       console.error('Error fetching user profile:', error);
-      return null;
+      console.warn('Using fallback user profile due to error');
+      return this.getFallbackUserProfile(userId);
     }
   }
 
-  async createOrUpdateUserProfile(userId: string, profileData: any): Promise<void> {
-    if (!this.checkDbConnection()) return;
+  private getFallbackUserProfile(userId: string): any {
+    return {
+      id: userId,
+      preferences: {
+        destinations: [],
+        travelStyle: 'mid-range',
+        activityTypes: [],
+        accommodationTypes: [],
+        transportationModes: [],
+        foodPreferences: [],
+        dietaryRestrictions: [],
+        budgetRange: { min: 0, max: 0, currency: 'USD' },
+        tripDuration: { preferred: 7, flexible: true }
+      },
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+  }
+
+  async createOrUpdateUserProfile(userId: string | undefined, profileData: any): Promise<void> {
+    if (!userId) {
+      console.warn('No authenticated user - skipping profile update');
+      return;
+    }
+    if (!this.hasDb()) {
+      console.warn('Firestore offline - skipping profile update');
+      return;
+    }
     
     try {
-      const userRef = doc(db!, 'users', userId);
+      const server = this.getServerDb();
+      if (server) {
+        const userRef = server.collection('users').doc(userId);
+        const existing = await userRef.get();
+        if (existing.exists) {
+          await userRef.update({
+            ...profileData,
+            updatedAt: new Date()
+          });
+        } else {
+          await userRef.set({
+            id: userId,
+            preferences: {
+              destinations: [],
+              travelStyle: 'mid-range',
+              activityTypes: [],
+              accommodationTypes: [],
+              transportationModes: [],
+              foodPreferences: [],
+              dietaryRestrictions: [],
+              budgetRange: { min: 0, max: 0, currency: 'USD' },
+              tripDuration: { preferred: 7, flexible: true }
+            },
+            demographics: {
+              ageGroup: 'adult',
+              travelGroup: 'solo',
+              groupSize: 1,
+              specialNeeds: [],
+              languages: ['English']
+            },
+            travelHistory: [],
+            behaviorData: {
+              communicationStyle: 'friendly',
+              decisionSpeed: 'moderate',
+              planningStyle: 'flexible',
+              responsePatterns: [],
+              engagementLevel: 0.5
+            },
+            createdAt: new Date(),
+            updatedAt: new Date(),
+            ...profileData
+          });
+        }
+        return;
+      }
+      const client = this.getClientDb();
+      const userRef = doc(client!, 'users', userId);
       const existingProfile = await this.getUserProfile(userId);
       
       if (existingProfile) {
@@ -70,38 +160,60 @@ export class TravelContextBuilder {
       }
     } catch (error) {
       console.error('Error updating user profile:', error);
+      console.warn('Continuing without profile update due to error');
     }
   }
 
-  async getConversationHistory(userId: string, limitCount: number = 10): Promise<any[]> {
-    if (!this.checkDbConnection()) return [];
+  async getConversationHistory(userId?: string, limitCount: number = 10): Promise<any[]> {
+    if (!userId) {
+      return [];
+    }
+    if (!this.hasDb()) {
+      console.warn('Firestore offline - returning empty conversation history');
+      return [];
+    }
     
     try {
-      const sessionsQuery = query(
-        collection(db!, 'sessions'),
-        where('userId', '==', userId),
-        orderBy('lastActivity', 'desc'),
-        firestoreLimit(5)
-      );
-      
-      const sessionsSnapshot = await getDocs(sessionsQuery);
-      const allMessages: any[] = [];
-      
-      sessionsSnapshot.forEach(doc => {
-        const session = doc.data();
-        if (session.messages) {
-          allMessages.push(...session.messages);
-        }
-      });
+      const server = this.getServerDb();
+      let allMessages: any[] = [];
+      if (server) {
+        const snapshot = await server
+          .collection('sessions')
+          .where('userId', '==', userId)
+          .orderBy('lastActivity', 'desc')
+          .limit(5)
+          .get();
+        snapshot.forEach((s: any) => {
+          const session = s.data();
+          if (session.messages) allMessages.push(...(session.messages || []).map((m: any) => ({
+            ...m,
+            extractedData: m?.extractedData ?? null,
+          })));
+        });
+      } else {
+        const client = this.getClientDb();
+        const sessionsQuery = query(
+          collection(client!, 'sessions'),
+          where('userId', '==', userId),
+          orderBy('lastActivity', 'desc'),
+          firestoreLimit(5)
+        );
+        const sessionsSnapshot = await getDocs(sessionsQuery);
+        sessionsSnapshot.forEach(docSnap => {
+          const session = docSnap.data();
+          if (session.messages) allMessages.push(...session.messages);
+        });
+      }
       
       return allMessages.slice(0, limitCount);
     } catch (error) {
       console.error('Error fetching conversation history:', error);
+      console.warn('Returning empty conversation history due to error');
       return [];
     }
   }
 
-  async buildPersonalizedContext(userId: string, currentMessage: string, extractedInfo: any): Promise<string> {
+  async buildPersonalizedContext(userId: string | undefined, currentMessage: string, extractedInfo: any): Promise<string> {
     const userProfile = await this.getUserProfile(userId);
     const conversationHistory = await this.getConversationHistory(userId, 5);
     
@@ -146,19 +258,47 @@ export class TravelContextBuilder {
   }
 
   async saveSession(session: any): Promise<void> {
-    if (!this.checkDbConnection()) return;
+    if (!session?.userId) {
+      console.warn('No authenticated user - skipping session save');
+      return;
+    }
+    if (!this.hasDb()) {
+      console.warn('Firestore offline - skipping session save');
+      return;
+    }
     
     try {
-      await setDoc(doc(db!, 'sessions', session.id), {
+      const server = this.getServerDb();
+      if (server) {
+        const sanitized = {
+          ...session,
+          messages: (session.messages || []).map((m: any) => ({
+            ...m,
+            extractedData: m?.extractedData ?? null,
+          })),
+          lastActivity: new Date(),
+        };
+        await server.collection('sessions').doc(session.id).set(sanitized);
+        return;
+      }
+      const client = this.getClientDb();
+      const sanitizedClient = {
         ...session,
-        lastActivity: new Date()
-      });
+        messages: (session.messages || []).map((m: any) => ({
+          ...m,
+          extractedData: m?.extractedData ?? null,
+        })),
+        lastActivity: new Date(),
+      };
+      await setDoc(doc(client!, 'sessions', session.id), sanitizedClient);
     } catch (error) {
       console.error('Error saving session:', error);
+      console.warn('Continuing without session save due to error');
     }
   }
 
-  async updateUserPreferencesFromExtraction(userId: string, extractedInfo: any): Promise<void> {
+  async updateUserPreferencesFromExtraction(userId: string | undefined, extractedInfo: any): Promise<void> {
+    if (!userId) return;
     const userProfile = await this.getUserProfile(userId);
     if (!userProfile) return;
     

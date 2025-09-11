@@ -38,8 +38,8 @@ export default async function handler(
   }
 
   try {
-    // Generate userId if not provided (for guest users)
-    const currentUserId = userId || `guest_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+    // Use authenticated userId if provided; otherwise operate without persistence
+    const currentUserId: string | undefined = userId || undefined;
     
     // Convert conversation history to SessionMessage format
     const sessionMessages: SessionMessage[] = conversationHistory.map((msg: any, index: number) => ({

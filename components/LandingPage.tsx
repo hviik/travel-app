@@ -311,7 +311,7 @@ export default function LandingPage() {
                 className={styles.bottomChatInput}
               />
               <button type="submit" className={styles.bottomChatButton}>
-                <Send size={20} />
+                <img src="/send.png" alt="Send" width="20" height="20" />
               </button>
             </form>
             
