@@ -7,6 +7,76 @@ import { tripStorage, TripData } from './trip-storage';
 import { itineraryStorage } from './itinerary-storage';
 import { messageStorage } from './message-storage';
 
+// ===== Types =====
+export type Role = 'user' | 'assistant' | 'system';
+
+export interface StoredMessage {
+  id: string;
+  role: Role;
+  content: string;
+  timestamp: Date;
+  extractedData?: any | null;
+  intent?: string | null;
+  confidence?: number;
+}
+
+export interface SessionContext {
+  userId?: string;
+  sessionId: string;
+  currentIntent: string;
+  extractedInfo: any;
+  conversationPhase: string;
+  lastActivity: Date;
+  messageCount: number;
+}
+
+export interface SessionRecord {
+  id: string;
+  userId?: string;
+  startTime: Date;
+  lastActivity: Date;
+  context: SessionContext;
+  messages: StoredMessage[];
+  currentItinerary: ParsedItinerary | null;
+  status: 'active' | 'archived';
+}
+
+export interface ParsedItineraryDay {
+  day: number;
+  title: string;
+  activities: string[];
+  accommodation?: string;
+  highlights?: string[];
+}
+
+export interface ParsedItinerary {
+  id: string;
+  title: string;
+  days: ParsedItineraryDay[];
+  createdAt: Date;
+  userId?: string;
+  status: 'draft' | 'final';
+  currency: 'USD' | 'INR' | string;
+}
+
+export interface ProcessMessageResult {
+  reply: string;
+  itinerary: ParsedItinerary | null;
+  extractedInfo: any;
+  intent: string;
+  confidence: number;
+  suggestedActions: string[];
+  conversationPhase: string;
+}
+
+// ===== Utils =====
+const uniqueId = (prefix: string) => `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 11)}`;
+
+function safeJSONParse<T = any>(s: string): T | null {
+  try { return JSON.parse(s) as T; } catch { return null; }
+}
+
+// ===== Main App =====
 export class TravelAgentApp {
   private nanoGPTClient: NanoGPTClient;
   private infoExtractor: TravelInfoExtractor;
@@ -18,90 +88,94 @@ export class TravelAgentApp {
     this.nanoGPTClient = new NanoGPTClient(apiKey, baseUrl);
     this.infoExtractor = new TravelInfoExtractor();
     this.contextBuilder = new TravelContextBuilder();
-    
+
+    // Load behavior file, fall back to default on failure
+    this.agentBehavior = this.getDefaultBehavior();
     try {
       const behaviorPath = join(process.cwd(), 'config', 'agent-behavior.txt');
-      this.agentBehavior = readFileSync(behaviorPath, 'utf-8');
+      const fromDisk = readFileSync(behaviorPath, 'utf-8');
+      if (fromDisk && fromDisk.trim()) this.agentBehavior = fromDisk.trim();
     } catch (error) {
+      // Keep default behavior; log for diagnostics
       console.error('Could not load agent behavior config:', error);
-      this.agentBehavior = this.getDefaultBehavior();
     }
   }
 
   async processMessage(
     message: string,
-    userId: string | undefined,
+    userId?: string,
     sessionId?: string,
-    conversationHistory: any[] = []
-  ): Promise<any> {
+    conversationHistory: StoredMessage[] = []
+  ): Promise<ProcessMessageResult> {
     try {
-      const extractedInfo = this.infoExtractor.extractTravelInfo(message);
-      const intent = this.infoExtractor.determineIntent(message);
+      const extractedInfo = this.infoExtractor.extractTravelInfo(message) ?? {};
+      const intent = this.infoExtractor.determineIntent(message) ?? 'general_inquiry';
       const currentSessionId = sessionId || this.contextBuilder.generateSessionId();
-      
+
       const personalizedContext = await this.contextBuilder.buildPersonalizedContext(
         userId,
         message,
         extractedInfo
       );
-      
+
       const conversationPhase = this.contextBuilder.determineConversationPhase(
         extractedInfo,
         conversationHistory.length
       );
-      
+
       const systemPrompt = this.buildSystemPrompt(personalizedContext, conversationPhase, intent);
-      
+
       const aiResponse = await this.nanoGPTClient.chatWithContext(
         systemPrompt,
         message,
-        conversationHistory.map(msg => ({
-          role: msg.role,
-          content: msg.content
-        })),
+        conversationHistory
+          .filter((msg) => msg.role === 'user' || msg.role === 'assistant')
+          .map((msg) => ({ role: msg.role as 'user' | 'assistant', content: msg.content })),
         {
           maxTokens: 1000,
           temperature: 0.7,
-          maxHistoryLength: 10
+          maxHistoryLength: 10,
         }
       );
-      
+
       const { cleanReply, itinerary } = this.parseResponse(aiResponse);
-      
-      // Update trip data in IndexedDB and save itinerary
-      if (userId && Object.keys(extractedInfo).length > 0) {
+
+      // Update trip data and user prefs if we extracted anything meaningful
+      if (userId && extractedInfo && Object.keys(extractedInfo).length > 0) {
         await this.updateTripData(userId, extractedInfo, itinerary);
         await this.contextBuilder.updateUserPreferencesFromExtraction(userId, extractedInfo);
       }
-      
-      // Save itinerary to Firebase if generated
+
+      // Persist itinerary if generated
       if (userId && itinerary) {
         await itineraryStorage.saveItinerary(userId, {
           ...itinerary,
           userId,
-          status: 'draft'
+          status: 'draft',
         });
       }
-      
-      const sessionMessage: any = {
-        id: `msg_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+
+      const confidence = this.calculateConfidence(extractedInfo, intent);
+
+      const sessionMessage: StoredMessage = {
+        id: uniqueId('msg'),
         role: 'user',
         content: message,
         timestamp: new Date(),
         extractedData: extractedInfo ?? null,
         intent,
-        confidence: this.calculateConfidence(extractedInfo, intent)
+        confidence,
       };
-      
-      const responseMessage: any = {
-        id: `msg_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+
+      const responseMessage: StoredMessage = {
+        id: uniqueId('msg'),
         role: 'assistant',
         content: cleanReply,
         timestamp: new Date(),
-        extractedData: null
+        extractedData: null,
       };
-      
-      const session: any = {
+
+      const session: SessionRecord = {
         id: currentSessionId,
         userId,
         startTime: new Date(),
@@ -113,40 +187,48 @@ export class TravelAgentApp {
           extractedInfo,
           conversationPhase,
           lastActivity: new Date(),
-          messageCount: conversationHistory.length + 1
+          messageCount: (conversationHistory?.length ?? 0) + 1,
         },
         messages: [...conversationHistory, sessionMessage, responseMessage],
         currentItinerary: itinerary,
-        status: 'active'
+        status: 'active',
       };
-      
+
       await this.contextBuilder.saveSession(session);
-      
-      // Save messages for persistence
+
+      // Save messages for persistence (best-effort)
       if (userId) {
-        const allMessages = [...conversationHistory, sessionMessage, responseMessage];
-        await messageStorage.saveMessages(userId, allMessages);
+        try {
+          const allMessages = [...conversationHistory, sessionMessage, responseMessage]
+            .filter((msg) => msg.role === 'user' || msg.role === 'assistant')
+            .map((msg) => ({ ...msg, role: msg.role as 'user' | 'assistant' }));
+          await messageStorage.saveMessages(userId, allMessages);
+        } catch (e) {
+          console.warn('Failed to persist messages:', e);
+        }
       }
-      
+
       return {
         reply: cleanReply,
         itinerary,
         extractedInfo,
         intent,
-        confidence: this.calculateConfidence(extractedInfo, intent),
+        confidence,
         suggestedActions: this.generateSuggestedActions(conversationPhase, extractedInfo),
-        conversationPhase
+        conversationPhase,
       };
-      
     } catch (error) {
       console.error('Error processing message:', error);
       return {
-        reply: "I'm sorry, I'm having trouble processing your request right now. Could you please try again?",
+        reply:
+          "I'm sorry, I'm having trouble processing your request right now. Could you please try again?",
         intent: 'error',
         confidence: 0,
         suggestedActions: ['Try rephrasing your message', 'Check your connection'],
-        conversationPhase: 'gathering'
-      };
+        conversationPhase: 'gathering',
+        itinerary: null,
+        extractedInfo: {},
+      } as ProcessMessageResult;
     }
   }
 
@@ -166,34 +248,23 @@ INSTRUCTIONS FOR THIS RESPONSE:
 
     switch (phase) {
       case 'greeting':
-        systemPrompt += `- Provide a warm welcome
-- Ask about their travel dreams
-- Show genuine interest in their story
-- Keep it conversational and friendly`;
+        systemPrompt += `- Provide a warm welcome\n- Ask about their travel dreams\n- Show genuine interest in their story\n- Keep it conversational and friendly`;
         break;
       case 'gathering':
-        systemPrompt += `- Ask specific questions to gather missing information
-- Focus on the most important details first (destination, dates, travelers)
-- Be patient and encouraging
-- Reference any information already provided`;
+        systemPrompt += `- Ask specific questions to gather missing information\n- Focus on the most important details first (destination, dates, travelers)\n- Be patient and encouraging\n- Reference any information already provided`;
         break;
       case 'planning':
-        systemPrompt += `- Start creating preliminary itinerary suggestions
-- Ask for preferences on specific activities or accommodations
-- Provide options and alternatives
-- Begin structuring the trip outline`;
+        systemPrompt += `- Start creating preliminary itinerary suggestions\n- Ask for preferences on specific activities or accommodations\n- Provide options and alternatives\n- Begin structuring the trip outline`;
         break;
       case 'refining':
-        systemPrompt += `- Present detailed itinerary with day-by-day breakdown
-- Ask for feedback and adjustments
-- Provide cost estimates when possible
-- Prepare for booking phase`;
+        systemPrompt += `- Present detailed itinerary with day-by-day breakdown\n- Ask for feedback and adjustments\n- Provide cost estimates when possible\n- Prepare for booking phase`;
         break;
       case 'booking':
-        systemPrompt += `- Guide through booking process
-- Provide final confirmations
-- Offer additional services
-- Ensure all details are correct`;
+        systemPrompt += `- Guide through booking process\n- Provide final confirmations\n- Offer additional services\n- Ensure all details are correct`;
+        break;
+      default:
+        // keep generic guidance
+        systemPrompt += `- Be clear and helpful\n- Ask a focused follow-up question`;
         break;
     }
 
@@ -220,78 +291,75 @@ Only include JSON when presenting an actual itinerary. For regular conversation,
     return systemPrompt;
   }
 
-  private parseResponse(response: string): { cleanReply: string; itinerary: any } {
+  private parseResponse(response: string): { cleanReply: string; itinerary: ParsedItinerary | null } {
     let cleanReply = this.cleanMarkdown(response);
-    let itinerary: any = null;
-    
-    // Try JSON parsing first
-    try {
-      const jsonBlockMatch = response.match(/```json\s*([\s\S]*?)\s*```/);
-      if (jsonBlockMatch) {
-        const jsonStr = jsonBlockMatch[1].trim();
-        const parsedJson = JSON.parse(jsonStr);
-        if (parsedJson.itinerary) {
-          itinerary = {
-            id: `itinerary_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
-            ...parsedJson.itinerary,
-            createdAt: new Date(),
-            userId: '',
-            status: 'draft',
-            currency: 'USD'
-          };
-          cleanReply = this.cleanMarkdown(response.replace(jsonBlockMatch[0], ''));
-        }
-      }
-    } catch (e) {
-      // Parse markdown itinerary
-      itinerary = this.parseMarkdownItinerary(response);
-      if (itinerary) {
-        cleanReply = this.cleanMarkdown(response.split('###')[0]);
+    let itinerary: ParsedItinerary | null = null;
+
+    // Prefer fenced JSON blocks
+    const jsonBlockMatch = response.match(/```json\s*([\s\S]*?)\s*```/i);
+    if (jsonBlockMatch) {
+      const parsedJson = safeJSONParse<{ itinerary?: any }>(jsonBlockMatch[1].trim());
+      if (parsedJson?.itinerary) {
+        itinerary = {
+          id: uniqueId('itinerary'),
+          ...parsedJson.itinerary,
+          createdAt: new Date(),
+          userId: '',
+          status: 'draft',
+          currency: 'INR',
+        } as ParsedItinerary;
+        cleanReply = this.cleanMarkdown(response.replace(jsonBlockMatch[0], ''));
+        return { cleanReply: cleanReply.trim(), itinerary };
       }
     }
-    
+
+    // Try to salvage from markdown if no JSON block found
+    const mdItin = this.parseMarkdownItinerary(response);
+    if (mdItin) {
+      itinerary = mdItin;
+      cleanReply = this.cleanMarkdown(response.split('###')[0] || response);
+    }
+
     return { cleanReply: cleanReply.trim(), itinerary };
   }
-  
+
   private cleanMarkdown(text: string): string {
     return text
-      .replace(/#{1,6}\s*/g, '') // Remove hashtags
-      .replace(/\*\*(.*?)\*\*/g, '$1') // Remove bold markdown
-      .replace(/\*(.*?)\*/g, '$1') // Remove italic markdown
+      .replace(/#{1,6}\s*/g, '') // Remove heading hashes
+      .replace(/\*\*(.*?)\*\*/g, '$1') // Remove bold
+      .replace(/\*(.*?)\*/g, '$1') // Remove italics
       .replace(/```[\s\S]*?```/g, '') // Remove code blocks
-      .replace(/---+/g, '') // Remove horizontal rules
-      .replace(/\n\s*\n\s*\n/g, '\n\n') // Clean multiple newlines
+      .replace(/---+/g, '') // Remove hrules
+      .replace(/\n\s*\n\s*\n/g, '\n\n') // Collapse excessive newlines
       .trim();
   }
 
-  private parseMarkdownItinerary(response: string): any {
+  private parseMarkdownItinerary(response: string): ParsedItinerary | null {
     try {
       const titleMatch = response.match(/###\s*Itinerary.*?\n.*?Title:\s*\n(.+)/i);
-      const title = titleMatch ? titleMatch[1].trim() : 'Travel Itinerary';
-      
-      const dayMatches = response.match(/####\s*Day\s*(\d+):[^#]*/gi);
+      const title = (titleMatch ? titleMatch[1] : 'Travel Itinerary').trim();
+
+      const dayMatches = response.match(/####\s*Day\s*\d+:[^#]*/gi);
       if (!dayMatches) return null;
-      
-      const days = dayMatches.map((dayText, index) => {
+
+      const days: ParsedItineraryDay[] = dayMatches.map((dayText, index) => {
         const dayNum = index + 1;
         const dayTitle = dayText.match(/####\s*Day\s*\d+:\s*(.+)/i)?.[1] || `Day ${dayNum}`;
-        
-        const activities = [];
-        const accommodation = [];
-        const highlights = [];
-        
-        // Parse morning, afternoon, evening activities
+
+        const activities: string[] = [];
+        const accommodation: string[] = [];
+
         const timeSlots = ['Morning', 'Afternoon', 'Evening'];
-        timeSlots.forEach(slot => {
-          const slotRegex = new RegExp(`-\s*${slot}:[\s\S]*?(?=-\s*(?:Morning|Afternoon|Evening):|####|$)`, 'i');
+        timeSlots.forEach((slot) => {
+          const slotRegex = new RegExp(`-\\s*${slot}:[\\s\\S]*?(?=-\\s*(?:Morning|Afternoon|Evening):|####|$)`, 'i');
           const slotMatch = dayText.match(slotRegex);
           if (slotMatch) {
             const slotContent = slotMatch[0];
             const items = slotContent.match(/- ([^\n]+)/g);
             if (items) {
-              items.forEach(item => {
+              items.forEach((item) => {
                 const cleanItem = item.replace(/^- /, '').replace(/\*\*/g, '').trim();
-                if (cleanItem.toLowerCase().includes('accommodation') || cleanItem.toLowerCase().includes('check-in')) {
+                if (/accommodation|check-in/i.test(cleanItem)) {
                   accommodation.push(cleanItem);
                 } else {
                   activities.push(`${slot}: ${cleanItem}`);
@@ -300,25 +368,25 @@ Only include JSON when presenting an actual itinerary. For regular conversation,
             }
           }
         });
-        
+
         return {
           day: dayNum,
           title: dayTitle.replace(/\*\*/g, '').trim(),
-          activities: activities.slice(0, 6), // Limit activities
+          activities: activities.slice(0, 6),
           accommodation: accommodation[0] || `Day ${dayNum} accommodation`,
-          highlights: activities.slice(0, 3) // First 3 as highlights
-        };
+          highlights: activities.slice(0, 3),
+        } as ParsedItineraryDay;
       });
-      
+
       return {
-        id: `itinerary_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+        id: uniqueId('itinerary'),
         title: title.replace(/\*\*/g, '').trim(),
         days,
         createdAt: new Date(),
         userId: '',
         status: 'draft',
-        currency: 'INR'
-      };
+        currency: 'INR',
+      } as ParsedItinerary;
     } catch (e) {
       console.log('Failed to parse markdown itinerary:', e);
       return null;
@@ -327,31 +395,31 @@ Only include JSON when presenting an actual itinerary. For regular conversation,
 
   private calculateConfidence(extractedInfo: any, intent: string): number {
     let confidence = 0.5;
-    
-    if (extractedInfo.destinations?.length) confidence += 0.2;
-    if (extractedInfo.dates?.preferredMonths?.length) confidence += 0.1;
-    if (extractedInfo.travelers?.adults) confidence += 0.1;
-    if (extractedInfo.budget?.amount) confidence += 0.1;
-    
-    const highConfidenceIntents = ['trip_planning', 'booking', 'budget_inquiry'];
-    if (highConfidenceIntents.includes(intent)) confidence += 0.1;
-    
+
+    if (extractedInfo?.destinations?.length) confidence += 0.2;
+    if (extractedInfo?.dates?.preferredMonths?.length) confidence += 0.1;
+    if (extractedInfo?.travelers?.adults) confidence += 0.1;
+    if (extractedInfo?.budget?.amount) confidence += 0.1;
+
+    const highConfidenceIntents = new Set(['trip_planning', 'booking', 'budget_inquiry']);
+    if (highConfidenceIntents.has(intent)) confidence += 0.1;
+
     return Math.min(confidence, 1.0);
   }
 
   private generateSuggestedActions(phase: string, extractedInfo: any): string[] {
     const actions: string[] = [];
-    
+
     switch (phase) {
       case 'greeting':
         actions.push('Tell me about your dream destination');
         actions.push('Share your travel preferences');
         break;
       case 'gathering':
-        if (!extractedInfo.destinations?.length) actions.push('Specify your destination');
-        if (!extractedInfo.dates?.preferredMonths?.length) actions.push('Share your travel dates');
-        if (!extractedInfo.travelers?.adults) actions.push('Tell me who\'s traveling');
-        if (!extractedInfo.budget?.amount) actions.push('Share your budget range');
+        if (!extractedInfo?.destinations?.length) actions.push('Specify your destination');
+        if (!extractedInfo?.dates?.preferredMonths?.length) actions.push('Share your travel dates');
+        if (!extractedInfo?.travelers?.adults) actions.push("Tell me who's traveling");
+        if (!extractedInfo?.budget?.amount) actions.push('Share your budget range');
         break;
       case 'planning':
         actions.push('Review the suggested itinerary');
@@ -361,89 +429,98 @@ Only include JSON when presenting an actual itinerary. For regular conversation,
         actions.push('Finalize the itinerary');
         actions.push('Get cost estimates');
         break;
+      case 'booking':
+        actions.push('Proceed to booking');
+        actions.push('Review traveler details');
+        break;
+      default:
+        actions.push('Share more details');
+        break;
     }
-    
+
     return actions;
   }
 
-  private async updateTripData(userId: string, extractedInfo: any, itinerary: any): Promise<void> {
+  private async updateTripData(userId: string, extractedInfo: any, itinerary: ParsedItinerary | null): Promise<void> {
     try {
       await tripStorage.init();
-      
+
       let currentTrip: TripData;
-      
       if (this.currentTripId) {
-        currentTrip = await tripStorage.getTripDraft(this.currentTripId) || tripStorage.createEmptyTrip();
+        currentTrip = (await tripStorage.getTripDraft(this.currentTripId)) || tripStorage.createEmptyTrip();
       } else {
         currentTrip = tripStorage.createEmptyTrip();
         this.currentTripId = currentTrip.TripId;
       }
-      
+
       // Update trip data from extracted info
-      if (extractedInfo.destinations?.length) {
-        currentTrip["Trip Name"] = extractedInfo.destinations[0];
+      if (extractedInfo?.destinations?.length) {
+        currentTrip['Trip Name'] = extractedInfo.destinations[0];
       }
-      
-      if (extractedInfo.tripType) {
+
+      if (extractedInfo?.tripType) {
         currentTrip.Type = extractedInfo.tripType;
       }
-      
-      if (extractedInfo.dates?.start) {
+
+      if (extractedInfo?.dates?.start instanceof Date) {
         currentTrip.StartDate = extractedInfo.dates.start.toISOString().split('T')[0];
       }
-      
-      if (extractedInfo.dates?.end) {
+
+      if (extractedInfo?.dates?.end instanceof Date) {
         currentTrip.EndDate = extractedInfo.dates.end.toISOString().split('T')[0];
       }
-      
-      if (extractedInfo.travelers?.adults) {
-        currentTrip.NumberOfPeople = extractedInfo.travelers.adults + (extractedInfo.travelers.children || 0);
+
+      if (extractedInfo?.travelers?.adults) {
+        currentTrip.NumberOfPeople =
+          (extractedInfo.travelers.adults || 0) + (extractedInfo.travelers.children || 0);
       }
-      
-      if (extractedInfo.preferences?.activities?.length) {
-        const combinedPreferences = currentTrip.Preferences.concat(extractedInfo.preferences.activities);
+
+      if (extractedInfo?.preferences?.activities?.length) {
+        const combinedPreferences = (currentTrip.Preferences || []).concat(
+          extractedInfo.preferences.activities
+        );
         currentTrip.Preferences = Array.from(new Set(combinedPreferences));
       }
-      
-      if (extractedInfo.budget?.amount) {
+
+      if (extractedInfo?.budget?.amount) {
         currentTrip.Budget.Total = extractedInfo.budget.amount;
-        currentTrip.Budget.Currency = extractedInfo.budget.currency || 'USD';
+        currentTrip.Budget.Currency = extractedInfo.budget.currency || 'INR';
       }
-      
-      // Note: User auth updates will be handled by the client-side store
-      
+
       // Update itinerary if provided
       if (itinerary?.days?.length) {
-        currentTrip.Days = itinerary.days.map((day: any, index: number) => {
+        currentTrip.Days = itinerary.days.map((day, index) => {
           const tripDay = tripStorage.createEmptyDay(index + 1);
-          
+
           if (day.accommodation) {
-            tripDay.Hotel.Details.Overview = typeof day.accommodation === 'string' ? day.accommodation : day.accommodation.name;
+            tripDay.Hotel.Details.Overview =
+              typeof day.accommodation === 'string'
+                ? day.accommodation
+                : (day.accommodation as any).name || String(day.accommodation);
           }
-          
+
           if (day.activities?.length) {
-            tripDay.Activities = day.activities.map((activity: any) => ({
+            tripDay.Activities = day.activities.map((activity: string) => ({
               Price: 0,
               Details: {
-                Overview: typeof activity === 'string' ? activity : activity.name || activity,
-                BookingLink: ""
-              }
+                Overview: typeof activity === 'string' ? activity : String(activity),
+                BookingLink: '',
+              },
             }));
           }
-          
+
           return tripDay;
         });
       }
-      
-      currentTrip.Version += 1;
+
+      currentTrip.Version = (currentTrip.Version || 0) + 1;
       await tripStorage.saveTripDraft(currentTrip);
-      
     } catch (error) {
       console.error('Error updating trip data:', error);
     }
   }
-  
-  // Firebase operations moved to client-side store to avoid import issues
+
+  // Firebase operations remain client-side to avoid import issues in Node
 
   private getDefaultBehavior(): string {
     return `You are blubeez, a warm, caring, and friendly female travel agent. Your role is to help travelers plan perfect trips through natural conversation.
