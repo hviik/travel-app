@@ -50,7 +50,7 @@ export default function ChatInput({
   );
 
   return (
-    <form className={styles.container} onSubmit={handleSubmit} role="search">
+    <form className={styles.wrapper} onSubmit={handleSubmit} role="form">
       <input
         type="text"
         className={styles.input}

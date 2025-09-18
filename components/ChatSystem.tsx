@@ -210,22 +210,24 @@ export default function ChatSystem({ isOpen, onClose, initialMessage }: ChatSyst
           </div>
 
           <div className={styles.inputContainer}>
-            <textarea
-              value={inputMessage}
-              onChange={(e) => setInputMessage(e.target.value)}
-              onKeyDown={handleKeyPress}
-              placeholder="Tell me about your dream trip..."
-              className={styles.messageInput}
-              rows={1}
-              disabled={isLoading}
-            />
-            <button 
-              onClick={() => handleSendMessage()}
-              disabled={!inputMessage.trim() || isLoading}
-              className={styles.sendButton}
-            >
-              <Send size={18} />
-            </button>
+            <div className={styles.inputWrapper}>
+              <textarea
+                value={inputMessage}
+                onChange={(e) => setInputMessage(e.target.value)}
+                onKeyDown={handleKeyPress}
+                placeholder="Tell me about your dream trip..."
+                className={styles.messageInput}
+                rows={1}
+                disabled={isLoading}
+              />
+              <button 
+                onClick={() => handleSendMessage()}
+                disabled={!inputMessage.trim() || isLoading}
+                className={styles.sendButton}
+              >
+                <Send size={18} />
+              </button>
+            </div>
           </div>
         </div>
       </div>

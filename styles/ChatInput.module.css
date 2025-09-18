@@ -1,14 +1,15 @@
-.container {
+.wrapper {
   display: flex;
   align-items: center;
-  gap: 12px;
   width: 100%;
-  padding: 10px;
-  background: rgba(255, 255, 255, 0.75);
+  background: rgba(255, 255, 255, 0.9);
   border: 1px solid rgba(15, 23, 42, 0.12);
   border-radius: 999px;
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  padding: 0;
+  height: 52px;
+  overflow: hidden;
 }
 
 .input {
@@ -19,7 +20,9 @@
   background: transparent;
   color: rgba(15, 23, 42, 0.9);
   font-size: 16px;
-  padding: 12px 4px 12px 12px;
+  padding: 0 14px 0 16px;
+  border-radius: 999px 0 0 999px;
+  height: 100%;
 }
 
 .input::placeholder {
@@ -27,10 +30,10 @@
 }
 
 .sendButton {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  border: 1px solid rgba(15, 23, 42, 0.12);
+  height: 100%;
+  width: 56px;
+  border-radius: 0 999px 999px 0;
+  border: none;
   background: #5ed39d;
   color: #ffffff;
   display: inline-flex;
@@ -39,7 +42,8 @@
   cursor: pointer;
   transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
   flex-shrink: 0;
-  box-shadow: 0 8px 18px rgba(94, 211, 157, 0.35);
+  box-shadow: 0 8px 18px rgba(94, 211, 157, 0.3);
+  margin-left: auto;
 }
 
 .sendButton:hover:not(:disabled) {
@@ -56,20 +60,14 @@
 }
 
 @media (max-width: 480px) {
-  .container {
-    padding: 8px;
-    gap: 8px;
-    border-radius: 24px;
-  }
   .sendButton {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
+    width: 52px;
   }
   .input {
     font-size: 16px; /* prevent iOS zoom */
-    padding: 10px 4px 10px 10px;
+    padding: 0 12px 0 14px;
   }
+  .wrapper { height: 48px; }
 }
 
 

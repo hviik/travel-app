@@ -3,6 +3,12 @@ export class TravelInfoExtractor {
     const extracted: any = {};
     const lowerMessage = message.toLowerCase();
 
+    // Extract name
+    const name = this.extractName(message);
+    if (name) {
+      extracted.name = name;
+    }
+
     // Extract destinations
     const destinations = this.extractDestinations(lowerMessage);
     if (destinations.length > 0) {
@@ -10,7 +16,7 @@ export class TravelInfoExtractor {
     }
 
     // Extract dates
-    const dateInfo = this.extractDates(lowerMessage);
+    const dateInfo = this.extractDates(message);
     if (dateInfo) {
       extracted.dates = dateInfo;
     }
@@ -39,6 +45,12 @@ export class TravelInfoExtractor {
       extracted.specialRequirements = specialReqs;
     }
 
+    // Extract trip type
+    const tripType = this.extractTripType(lowerMessage);
+    if (tripType) {
+      extracted.tripType = tripType;
+    }
+
     return extracted;
   }
 
@@ -65,6 +77,22 @@ export class TravelInfoExtractor {
     return destinations;
   }
 
+  private extractName(message: string): string | null {
+    const namePatterns = [
+      /(?:my name is|i'm|i am|call me)\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)/i,
+      /(?:hi|hello),?\s+i'm\s+([A-Z][a-z]+)/i,
+      /(?:this is|it's)\s+([A-Z][a-z]+)/i
+    ];
+
+    for (const pattern of namePatterns) {
+      const match = message.match(pattern);
+      if (match && match[1]) {
+        return match[1].trim();
+      }
+    }
+    return null;
+  }
+
   private extractDates(message: string): any {
     const dateInfo: any = {};
     
@@ -75,24 +103,46 @@ export class TravelInfoExtractor {
       dateInfo.preferredMonths = months.map(m => m.toLowerCase());
     }
 
-    // Extract flexibility indicators
-    if (/flexible|any time|whenever|open to/.test(message)) {
-      dateInfo.flexible = true;
-    }
-
     // Extract specific date patterns
     const datePatterns = [
-      /\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/g, // MM/DD/YYYY
-      /\b(\d{4})-(\d{1,2})-(\d{1,2})\b/g,   // YYYY-MM-DD
+      { pattern: /\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/g, format: 'MM/DD/YYYY' },
+      { pattern: /\b(\d{4})-(\d{1,2})-(\d{1,2})\b/g, format: 'YYYY-MM-DD' },
+      { pattern: /\b(\d{1,2})\s+(january|february|march|april|may|june|july|august|september|october|november|december)\s+(\d{4})\b/gi, format: 'DD Month YYYY' }
     ];
 
-    datePatterns.forEach(pattern => {
-      const match = pattern.exec(message);
-      if (match) {
-        // Parse and set dates (simplified)
-        dateInfo.flexible = false;
+    for (const { pattern, format } of datePatterns) {
+      let match;
+      while ((match = pattern.exec(message)) !== null) {
+        try {
+          let date: Date;
+          if (format === 'MM/DD/YYYY') {
+            date = new Date(parseInt(match[3]), parseInt(match[1]) - 1, parseInt(match[2]));
+          } else if (format === 'YYYY-MM-DD') {
+            date = new Date(parseInt(match[1]), parseInt(match[2]) - 1, parseInt(match[3]));
+          } else if (format === 'DD Month YYYY') {
+            const monthNames = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+            const monthIndex = monthNames.indexOf(match[2].toLowerCase());
+            date = new Date(parseInt(match[3]), monthIndex, parseInt(match[1]));
+          } else {
+            continue;
+          }
+          
+          if (!dateInfo.start || date < dateInfo.start) {
+            dateInfo.start = date;
+          }
+          if (!dateInfo.end || date > dateInfo.end) {
+            dateInfo.end = date;
+          }
+        } catch (e) {
+          // Invalid date, continue
+        }
       }
-    });
+    }
+
+    // Extract flexibility indicators
+    if (/flexible|any time|whenever|open to/.test(message.toLowerCase())) {
+      dateInfo.flexible = true;
+    }
 
     return Object.keys(dateInfo).length > 0 ? dateInfo : null;
   }
@@ -201,6 +251,27 @@ export class TravelInfoExtractor {
     });
 
     return requirements;
+  }
+
+  private extractTripType(message: string): string | null {
+    const tripTypes = {
+      'honeymoon': ['honeymoon', 'romantic getaway', 'romantic trip'],
+      'family': ['family trip', 'family vacation', 'with kids', 'children'],
+      'business': ['business trip', 'work travel', 'conference', 'meeting'],
+      'adventure': ['adventure', 'hiking', 'trekking', 'extreme sports'],
+      'relaxation': ['relaxing', 'spa', 'wellness', 'peaceful'],
+      'cultural': ['cultural', 'heritage', 'history', 'museums'],
+      'beach': ['beach', 'seaside', 'coastal', 'tropical'],
+      'city': ['city break', 'urban', 'metropolitan', 'sightseeing'],
+      'nature': ['nature', 'wildlife', 'national park', 'outdoors']
+    };
+
+    for (const [type, keywords] of Object.entries(tripTypes)) {
+      if (keywords.some(keyword => message.includes(keyword))) {
+        return type;
+      }
+    }
+    return null;
   }
 
   determineIntent(message: string): string {

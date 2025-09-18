@@ -1650,6 +1650,9 @@
 .bottomChatForm {
   max-width: 800px;
   margin: 0 auto;
+}
+
+.inputWrapper {
   display: flex;
   align-items: center;
   background: rgba(255, 255, 255, 0.15);
@@ -1657,17 +1660,23 @@
   backdrop-filter: blur(40px);
   border: 1px solid rgba(255, 255, 255, 0.3);
   border-radius: 50px;
-  padding: 12px;
-  min-height: 56px;
-  overflow: hidden;
+  padding: 4px;
+  height: 48px;
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1), 0 8px 16px rgba(0, 0, 0, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  transition: all 0.3s ease;
+}
+
+.inputWrapper:focus-within {
+  border-color: rgba(34, 197, 94, 0.4);
+  box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.1), 0 20px 40px rgba(0, 0, 0, 0.15);
+  transform: translateY(-1px);
 }
 
 .bottomChatInput {
   flex: 1;
   border: none;
   outline: none;
-  padding: 12px 20px;
+  padding: 10px 16px;
   font-size: 16px;
   background: transparent;
   color: var(--ultra-violet);
@@ -1679,21 +1688,35 @@
 }
 
 .bottomChatButton {
-  width: 40px;
-  height: 40px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
-  border: 1px solid rgba(15, 23, 42, 0.12);
+  border: none;
   background: #5ed39d;
   color: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 8px 18px rgba(94, 211, 157, 0.35);
-  backdrop-filter: blur(10px);
-  font-size: 0.8rem;
+  transition: all 0.2s ease;
   flex-shrink: 0;
+  margin: 2px;
+}
+
+@media (min-width: 768px) {
+  .inputWrapper {
+    padding: 6px;
+    height: 56px;
+  }
+  
+  .bottomChatInput {
+    padding: 12px 20px;
+  }
+  
+  .bottomChatButton {
+    width: 36px;
+    height: 36px;
+  }
 }
 
 .bottomChatButton:hover {
@@ -1811,18 +1834,7 @@
     margin-bottom: 0.75rem;
   }
   
-  .bottomChatInput {
-    font-size: 16px; /* Prevents zoom on iOS */
-    padding: 1rem 1.25rem;
-  }
-  
-  .bottomChatButton {
-    width: 38px;
-    height: 38px;
-    min-width: 38px;
-    min-height: 38px;
-    font-size: 0.8rem;
-  }
+
   
   /* General Mobile Improvements */
   .container {
@@ -2024,17 +2036,7 @@
     margin-top: 3rem;
   }
   
-  .bottomChatInput {
-    padding: 1rem 1.25rem;
-  }
-  
-  .bottomChatButton {
-    width: 36px;
-    height: 36px;
-    min-width: 36px;
-    min-height: 36px;
-    font-size: 0.7rem;
-  }
+
   
   .hero {
     padding: 14rem 0.75rem 1.5rem;

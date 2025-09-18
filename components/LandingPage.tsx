@@ -302,17 +302,19 @@ export default function LandingPage() {
           {/* Message Bar and Actions */}
           <div className={styles.bottomChat}>
             <form onSubmit={handleSubmit} className={styles.bottomChatForm}>
-              <input
-                type="text"
-                value={message}
-                onChange={(e) => setMessage(e.target.value)}
-                onKeyPress={handleKeyPress}
-                placeholder={displayText}
-                className={styles.bottomChatInput}
-              />
-              <button type="submit" className={styles.bottomChatButton}>
-                <img src="/send.png" alt="Send" width="20" height="20" />
-              </button>
+              <div className={styles.inputWrapper}>
+                <input
+                  type="text"
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  onKeyPress={handleKeyPress}
+                  placeholder={displayText}
+                  className={styles.bottomChatInput}
+                />
+                <button type="submit" className={styles.bottomChatButton}>
+                  <Send size={20} />
+                </button>
+              </div>
             </form>
             
             {/* Suggested Actions */}

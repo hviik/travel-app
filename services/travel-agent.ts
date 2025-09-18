@@ -3,12 +3,16 @@ import { join } from 'path';
 import { NanoGPTClient } from '../utils/nanogpt-client';
 import { TravelInfoExtractor } from './travel-info-extractor';
 import { TravelContextBuilder } from './travel-context-builder';
+import { tripStorage, TripData } from './trip-storage';
+import { itineraryStorage } from './itinerary-storage';
+import { messageStorage } from './message-storage';
 
 export class TravelAgentApp {
   private nanoGPTClient: NanoGPTClient;
   private infoExtractor: TravelInfoExtractor;
   private contextBuilder: TravelContextBuilder;
   private agentBehavior: string;
+  private currentTripId: string | null = null;
 
   constructor(apiKey: string, baseUrl: string) {
     this.nanoGPTClient = new NanoGPTClient(apiKey, baseUrl);
@@ -64,8 +68,19 @@ export class TravelAgentApp {
       
       const { cleanReply, itinerary } = this.parseResponse(aiResponse);
       
+      // Update trip data in IndexedDB and save itinerary
       if (userId && Object.keys(extractedInfo).length > 0) {
+        await this.updateTripData(userId, extractedInfo, itinerary);
         await this.contextBuilder.updateUserPreferencesFromExtraction(userId, extractedInfo);
+      }
+      
+      // Save itinerary to Firebase if generated
+      if (userId && itinerary) {
+        await itineraryStorage.saveItinerary(userId, {
+          ...itinerary,
+          userId,
+          status: 'draft'
+        });
       }
       
       const sessionMessage: any = {
@@ -106,6 +121,12 @@ export class TravelAgentApp {
       };
       
       await this.contextBuilder.saveSession(session);
+      
+      // Save messages for persistence
+      if (userId) {
+        const allMessages = [...conversationHistory, sessionMessage, responseMessage];
+        await messageStorage.saveMessages(userId, allMessages);
+      }
       
       return {
         reply: cleanReply,
@@ -200,9 +221,10 @@ Only include JSON when presenting an actual itinerary. For regular conversation,
   }
 
   private parseResponse(response: string): { cleanReply: string; itinerary: any } {
-    let cleanReply = response;
+    let cleanReply = this.cleanMarkdown(response);
     let itinerary: any = null;
     
+    // Try JSON parsing first
     try {
       const jsonBlockMatch = response.match(/```json\s*([\s\S]*?)\s*```/);
       if (jsonBlockMatch) {
@@ -217,14 +239,90 @@ Only include JSON when presenting an actual itinerary. For regular conversation,
             status: 'draft',
             currency: 'USD'
           };
-          cleanReply = response.replace(jsonBlockMatch[0], '').trim();
+          cleanReply = this.cleanMarkdown(response.replace(jsonBlockMatch[0], ''));
         }
       }
     } catch (e) {
-      console.log('No valid itinerary JSON found in response:', e);
+      // Parse markdown itinerary
+      itinerary = this.parseMarkdownItinerary(response);
+      if (itinerary) {
+        cleanReply = this.cleanMarkdown(response.split('###')[0]);
+      }
     }
     
-    return { cleanReply, itinerary };
+    return { cleanReply: cleanReply.trim(), itinerary };
+  }
+  
+  private cleanMarkdown(text: string): string {
+    return text
+      .replace(/#{1,6}\s*/g, '') // Remove hashtags
+      .replace(/\*\*(.*?)\*\*/g, '$1') // Remove bold markdown
+      .replace(/\*(.*?)\*/g, '$1') // Remove italic markdown
+      .replace(/```[\s\S]*?```/g, '') // Remove code blocks
+      .replace(/---+/g, '') // Remove horizontal rules
+      .replace(/\n\s*\n\s*\n/g, '\n\n') // Clean multiple newlines
+      .trim();
+  }
+
+  private parseMarkdownItinerary(response: string): any {
+    try {
+      const titleMatch = response.match(/###\s*Itinerary.*?\n.*?Title:\s*\n(.+)/i);
+      const title = titleMatch ? titleMatch[1].trim() : 'Travel Itinerary';
+      
+      const dayMatches = response.match(/####\s*Day\s*(\d+):[^#]*/gi);
+      if (!dayMatches) return null;
+      
+      const days = dayMatches.map((dayText, index) => {
+        const dayNum = index + 1;
+        const dayTitle = dayText.match(/####\s*Day\s*\d+:\s*(.+)/i)?.[1] || `Day ${dayNum}`;
+        
+        const activities = [];
+        const accommodation = [];
+        const highlights = [];
+        
+        // Parse morning, afternoon, evening activities
+        const timeSlots = ['Morning', 'Afternoon', 'Evening'];
+        timeSlots.forEach(slot => {
+          const slotRegex = new RegExp(`-\s*${slot}:[\s\S]*?(?=-\s*(?:Morning|Afternoon|Evening):|####|$)`, 'i');
+          const slotMatch = dayText.match(slotRegex);
+          if (slotMatch) {
+            const slotContent = slotMatch[0];
+            const items = slotContent.match(/- ([^\n]+)/g);
+            if (items) {
+              items.forEach(item => {
+                const cleanItem = item.replace(/^- /, '').replace(/\*\*/g, '').trim();
+                if (cleanItem.toLowerCase().includes('accommodation') || cleanItem.toLowerCase().includes('check-in')) {
+                  accommodation.push(cleanItem);
+                } else {
+                  activities.push(`${slot}: ${cleanItem}`);
+                }
+              });
+            }
+          }
+        });
+        
+        return {
+          day: dayNum,
+          title: dayTitle.replace(/\*\*/g, '').trim(),
+          activities: activities.slice(0, 6), // Limit activities
+          accommodation: accommodation[0] || `Day ${dayNum} accommodation`,
+          highlights: activities.slice(0, 3) // First 3 as highlights
+        };
+      });
+      
+      return {
+        id: `itinerary_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+        title: title.replace(/\*\*/g, '').trim(),
+        days,
+        createdAt: new Date(),
+        userId: '',
+        status: 'draft',
+        currency: 'INR'
+      };
+    } catch (e) {
+      console.log('Failed to parse markdown itinerary:', e);
+      return null;
+    }
   }
 
   private calculateConfidence(extractedInfo: any, intent: string): number {
@@ -267,6 +365,85 @@ Only include JSON when presenting an actual itinerary. For regular conversation,
     
     return actions;
   }
+
+  private async updateTripData(userId: string, extractedInfo: any, itinerary: any): Promise<void> {
+    try {
+      await tripStorage.init();
+      
+      let currentTrip: TripData;
+      
+      if (this.currentTripId) {
+        currentTrip = await tripStorage.getTripDraft(this.currentTripId) || tripStorage.createEmptyTrip();
+      } else {
+        currentTrip = tripStorage.createEmptyTrip();
+        this.currentTripId = currentTrip.TripId;
+      }
+      
+      // Update trip data from extracted info
+      if (extractedInfo.destinations?.length) {
+        currentTrip["Trip Name"] = extractedInfo.destinations[0];
+      }
+      
+      if (extractedInfo.tripType) {
+        currentTrip.Type = extractedInfo.tripType;
+      }
+      
+      if (extractedInfo.dates?.start) {
+        currentTrip.StartDate = extractedInfo.dates.start.toISOString().split('T')[0];
+      }
+      
+      if (extractedInfo.dates?.end) {
+        currentTrip.EndDate = extractedInfo.dates.end.toISOString().split('T')[0];
+      }
+      
+      if (extractedInfo.travelers?.adults) {
+        currentTrip.NumberOfPeople = extractedInfo.travelers.adults + (extractedInfo.travelers.children || 0);
+      }
+      
+      if (extractedInfo.preferences?.activities?.length) {
+        const combinedPreferences = currentTrip.Preferences.concat(extractedInfo.preferences.activities);
+        currentTrip.Preferences = Array.from(new Set(combinedPreferences));
+      }
+      
+      if (extractedInfo.budget?.amount) {
+        currentTrip.Budget.Total = extractedInfo.budget.amount;
+        currentTrip.Budget.Currency = extractedInfo.budget.currency || 'USD';
+      }
+      
+      // Note: User auth updates will be handled by the client-side store
+      
+      // Update itinerary if provided
+      if (itinerary?.days?.length) {
+        currentTrip.Days = itinerary.days.map((day: any, index: number) => {
+          const tripDay = tripStorage.createEmptyDay(index + 1);
+          
+          if (day.accommodation) {
+            tripDay.Hotel.Details.Overview = typeof day.accommodation === 'string' ? day.accommodation : day.accommodation.name;
+          }
+          
+          if (day.activities?.length) {
+            tripDay.Activities = day.activities.map((activity: any) => ({
+              Price: 0,
+              Details: {
+                Overview: typeof activity === 'string' ? activity : activity.name || activity,
+                BookingLink: ""
+              }
+            }));
+          }
+          
+          return tripDay;
+        });
+      }
+      
+      currentTrip.Version += 1;
+      await tripStorage.saveTripDraft(currentTrip);
+      
+    } catch (error) {
+      console.error('Error updating trip data:', error);
+    }
+  }
+  
+  // Firebase operations moved to client-side store to avoid import issues
 
   private getDefaultBehavior(): string {
     return `You are blubeez, a warm, caring, and friendly female travel agent. Your role is to help travelers plan perfect trips through natural conversation.

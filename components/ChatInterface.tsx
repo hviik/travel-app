@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { Send } from 'lucide-react';
 import { useChatStore } from '../store/chatStore';
 import styles from '../styles/ChatInterface.module.css';
 
@@ -93,9 +94,7 @@ export default function ChatInterface() {
             className={styles.sendButton}
             disabled={!input.trim() || isLoading}
           >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-              <path d="M2 21L23 12L2 3V10L17 12L2 14V21Z" fill="currentColor"/>
-            </svg>
+            <Send size={18} />
           </button>
         </div>
       </form>

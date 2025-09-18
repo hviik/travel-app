@@ -3,6 +3,7 @@ import { Send, X, Minimize2, Maximize2, MapPin, Users, ShoppingBag, Brain, Light
 import { useSmartChatStore } from '../store/smartChatStore';
 import styles from '../styles/ChatSystem.module.css';
 import BookingGateways from './BookingGateways';
+import FormattedMessage from './FormattedMessage';
 
 interface SmartChatSystemProps {
   isOpen: boolean;
@@ -25,20 +26,22 @@ export default function SmartChatSystem({ isOpen, onClose, initialMessage }: Sma
     suggestedActions,
     extractedInfo,
     sendSmartMessage,
-    setUserId
+    setUserId,
+    loadMessages
   } = useSmartChatStore();
 
-  // Initialize user ID on mount
+  // Initialize user ID and load messages on mount
   useEffect(() => {
     const existingUserId = localStorage.getItem('smart-chat-user-id');
     if (existingUserId) {
       setUserId(existingUserId);
+      loadMessages();
     } else {
       const newUserId = `user_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
       localStorage.setItem('smart-chat-user-id', newUserId);
       setUserId(newUserId);
     }
-  }, [setUserId]);
+  }, [setUserId, loadMessages]);
 
   // Handle initial message
   useEffect(() => {
@@ -128,7 +131,9 @@ export default function SmartChatSystem({ isOpen, onClose, initialMessage }: Sma
                   <img src="/favicon.png" alt="blubeez" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
                 </div>
                 <div className={styles.messageContent}>
-                  Hi! I'm blubeez, your smart AI travel agent. I learn from our conversation to create personalized travel experiences just for you. Tell me about your dream trip!
+                  <FormattedMessage 
+                    content="Hi! I'm blubeez, your smart AI travel agent. I learn from our conversation to create personalized travel experiences just for you. Tell me about your dream trip!"
+                  />
                 </div>
               </div>
             )}
@@ -141,7 +146,14 @@ export default function SmartChatSystem({ isOpen, onClose, initialMessage }: Sma
                   </div>
                 )}
                 <div className={styles.messageContent}>
-                  {msg.content}
+                  {msg.role === 'assistant' ? (
+                    <FormattedMessage 
+                      content={msg.content}
+                      itinerary={currentItinerary && index === messages.length - 1 ? currentItinerary : undefined}
+                    />
+                  ) : (
+                    msg.content
+                  )}
                   {msg.confidence && msg.confidence > 0.7 && (
                     <div className={styles.confidenceIndicator}>
                       <Brain size={12} />
@@ -168,22 +180,24 @@ export default function SmartChatSystem({ isOpen, onClose, initialMessage }: Sma
           {/* Suggested Actions removed above input for a simpler look */}
 
           <div className={styles.inputContainer}>
-            <textarea
-              value={inputMessage}
-              onChange={(e) => setInputMessage(e.target.value)}
-              onKeyDown={handleKeyPress}
-              placeholder="Tell me about your dream trip..."
-              className={styles.messageInput}
-              rows={1}
-              disabled={isLoading}
-            />
-            <button 
-              onClick={() => handleSendMessage()}
-              disabled={!inputMessage.trim() || isLoading}
-              className={styles.sendButton}
-            >
-              <Send size={18} />
-            </button>
+            <div className={styles.inputWrapper}>
+              <textarea
+                value={inputMessage}
+                onChange={(e) => setInputMessage(e.target.value)}
+                onKeyDown={handleKeyPress}
+                placeholder="Tell me about your dream trip..."
+                className={styles.messageInput}
+                rows={1}
+                disabled={isLoading}
+              />
+              <button 
+                onClick={() => handleSendMessage()}
+                disabled={!inputMessage.trim() || isLoading}
+                className={styles.sendButton}
+              >
+                <Send size={18} />
+              </button>
+            </div>
           </div>
         </div>
       </div>
