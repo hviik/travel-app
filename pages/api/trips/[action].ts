@@ -23,8 +23,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         if (!tripId) {
           return res.status(400).json({ error: 'Trip ID is required' });
         }
-        const tripData = await firebaseTripService.getUserTrip(userId, tripId);
-        res.status(200).json({ tripData });
+        const loadedTripData = await firebaseTripService.getUserTrip(userId, tripId);
+        res.status(200).json({ tripData: loadedTripData });
         break;
 
       case 'list':
