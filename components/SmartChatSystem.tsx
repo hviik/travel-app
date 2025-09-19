@@ -177,7 +177,20 @@ export default function SmartChatSystem({ isOpen, onClose, initialMessage }: Sma
             <div ref={messagesEndRef} />
           </div>
 
-          {/* Suggested Actions removed above input for a simpler look */}
+          {/* Suggested Actions - Hidden on mobile for cleaner UI */}
+          {suggestedActions && suggestedActions.length > 0 && (
+            <div className={`${styles.suggestedActions} ${styles.hiddenOnMobile}`}>
+              {suggestedActions.slice(0, 3).map((action, index) => (
+                <button
+                  key={index}
+                  onClick={() => handleSuggestedAction(action)}
+                  className={styles.suggestedAction}
+                >
+                  {action}
+                </button>
+              ))}
+            </div>
+          )}
 
           <div className={styles.inputContainer}>
             <div className={styles.inputWrapper}>
@@ -195,7 +208,9 @@ export default function SmartChatSystem({ isOpen, onClose, initialMessage }: Sma
                 disabled={!inputMessage.trim() || isLoading}
                 className={styles.sendButton}
               >
-                <Send size={18} />
+                <svg xmlns="http://www.w3.org/2000/svg" height="18px" viewBox="0 -960 960 960" width="18px" fill="currentColor">
+                  <path d="M120-160v-240l320-80-320-80v-240l760 320-760 320Z"/>
+                </svg>
               </button>
             </div>
           </div>
